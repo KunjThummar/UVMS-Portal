@@ -3,8 +3,8 @@ const { validateCreateFaculty, validateUpdateFaculty } = require("./faculty.vali
 
 async function listFaculties(req, res) {
     try {
-        const { status } = req.query;
-        const faculties = await facultyService.listAll({ status });
+        const { status, instituteId, departmentId } = req.query;
+        const faculties = await facultyService.listAll({ status, instituteId, departmentId });
         return res.status(200).json({ success: true, data: faculties });
     } catch (error) {
         const statusCode = error.statusCode || 500;

@@ -3,8 +3,8 @@ const { validateCreateStudent, validateUpdateStudent } = require("./student.vali
 
 async function listStudents(req, res) {
     try {
-        const { status } = req.query;
-        const students = await studentService.listAll({ status });
+        const { status, instituteId, departmentId } = req.query;
+        const students = await studentService.listAll({ status, instituteId, departmentId });
         return res.status(200).json({ success: true, data: students });
     } catch (error) {
         const statusCode = error.statusCode || 500;

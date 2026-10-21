@@ -28,10 +28,12 @@ const getProfile = async (studentId) => {
 
 const listAll = async (filters = {}) => {
     try {
-        const { status } = filters;
+        const { status, instituteId, departmentId } = filters;
         const filter = {};
         if (status === 'active') filter.isActive = true;
         if (status === 'inactive') filter.isActive = false;
+        if (instituteId) filter.instituteId = instituteId;
+        if (departmentId) filter.departmentId = departmentId;
         return await Student.find(filter).populate("instituteId", "name code").populate("departmentId", "name code").sort({ createdAt: -1 });
     } catch (error) {
         throw new ApiError(500, 'Failed to fetch students: ' + error.message);

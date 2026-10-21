@@ -5,6 +5,8 @@ export const userService = {
   listStudents: async (filters = {}) => {
     const params = new URLSearchParams();
     if (filters.status) params.append('status', filters.status);
+    if (filters.instituteId) params.append('instituteId', filters.instituteId);
+    if (filters.departmentId) params.append('departmentId', filters.departmentId);
     const qs = params.toString();
     const url = qs ? `/admin/students?${qs}` : '/admin/students';
     const res = await axiosInstance.get(url);
@@ -35,6 +37,8 @@ export const userService = {
   listFaculty: async (filters = {}) => {
     const params = new URLSearchParams();
     if (filters.status) params.append('status', filters.status);
+    if (filters.instituteId) params.append('instituteId', filters.instituteId);
+    if (filters.departmentId) params.append('departmentId', filters.departmentId);
     const qs = params.toString();
     const url = qs ? `/admin/faculty?${qs}` : '/admin/faculty';
     const res = await axiosInstance.get(url);
