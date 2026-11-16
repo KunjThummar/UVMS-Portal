@@ -112,7 +112,7 @@ const eventSchema = new Schema({
   },
   eventType: {
     type: String,
-    enum: ['Seminar/Webinar', 'Workshop', 'NSS', 'Hackathon','Expert Lecture' , "other"],
+    enum: ['Seminar', 'Seminar/Webinar', 'Workshop', 'NSS', 'Hackathon', 'Hackthon', 'Expert Lecture', 'other'],
     required: true
   },
   eventMode: {

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const VALID_EVENT_TYPES = ['Seminar', 'Workshop', 'NSS', 'Hackathon', 'Hackthon', 'Expert Lecture'];
+const VALID_EVENT_TYPES = ['Seminar', 'Seminar/Webinar', 'Workshop', 'NSS', 'Hackathon', 'Hackthon', 'Expert Lecture', 'other'];
 const VALID_EVENT_MODES = ['offline', 'online'];
 const ACADEMIC_YEAR_REGEX = /^\d{4}-\d{2}$/;
 
