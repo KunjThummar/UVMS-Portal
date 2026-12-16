@@ -124,7 +124,7 @@ export const ForgotPasswordPage = () => {
               If an account exists for <strong>{email}</strong>, a password reset link has been sent. Please check your inbox and spam folder.
             </p>
             <Link
-              to="/login/student"
+              to="/login"
               className="btn btn-primary"
               style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
             >
@@ -170,12 +170,8 @@ export const ForgotPasswordPage = () => {
 
         <div style={{ marginTop: '32px', paddingTop: '20px', borderTop: '1px solid #e2e8f0', textAlign: 'center', fontSize: '13px', color: '#64748b' }}>
           Remembered your password?{' '}
-          <Link to="/login/student" style={{ color: '#2563eb', fontWeight: 600 }}>
-            Back to Student Login
-          </Link>
-          {' · '}
-          <Link to="/login/faculty" style={{ color: '#2563eb', fontWeight: 600 }}>
-            Faculty Login
+          <Link to="/login" style={{ color: '#2563eb', fontWeight: 600 }}>
+            Back to Login
           </Link>
         </div>
       </div>

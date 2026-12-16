@@ -496,3 +496,31 @@ input, select, textarea {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+/* Gallery Continuous Circular Marquee */
+@keyframes galleryMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.gallery-marquee-wrapper {
+  overflow: hidden;
+  width: 100%;
+  padding: 8px 0 14px;
+}
+
+.gallery-marquee-track {
+  display: flex;
+  gap: 24px;
+  padding-right: 24px;
+  width: max-content;
+  animation: galleryMarquee var(--marquee-duration, 28s) linear infinite;
+}
+
+.gallery-marquee-wrapper:hover .gallery-marquee-track {
+  animation-play-state: paused;
+}

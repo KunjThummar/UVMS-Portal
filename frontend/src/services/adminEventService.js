@@ -18,11 +18,6 @@ export const adminEventService = {
     return res.data;
   },
 
-  createEvent: async (data) => {
-    const res = await axiosInstance.post('/admin/events', data);
-    return res.data;
-  },
-
   updateEvent: async (id, data) => {
     const res = await axiosInstance.put(`/admin/events/${id}`, data);
     return res.data;

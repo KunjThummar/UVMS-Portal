@@ -47,6 +47,7 @@ async function generateEventsMasterWorkbook(events, academicYearLabel = '') {
   });
 
   worksheet.columns = [
+    { header: 'Event ID', key: 'customEventId', width: 18 },
     { header: 'Event Title', key: 'title', width: 28 },
     { header: 'Academic Year', key: 'academicYear', width: 14 },
     { header: 'Event Level', key: 'eventLevel', width: 14 },
@@ -82,6 +83,7 @@ async function generateEventsMasterWorkbook(events, academicYearLabel = '') {
     const remaining = Math.max(0, capacity - approved);
 
     const row = worksheet.addRow({
+      customEventId: ev.customEventId || 'N/A',
       title: ev.title,
       academicYear: ev.academicYear || '',
       eventLevel: ev.eventLevel,

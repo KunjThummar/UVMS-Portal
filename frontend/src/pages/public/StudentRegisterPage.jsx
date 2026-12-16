@@ -14,7 +14,6 @@ import {
   Lock,
   Building2,
   Building,
-  GraduationCap,
   ArrowRight,
   ArrowLeft,
   CheckCircle2
@@ -136,7 +135,7 @@ export const StudentRegisterPage = () => {
       setIsSuccess(true);
       showSuccess('Registration completed successfully! Please log in.');
       setTimeout(() => {
-        navigate('/login/student');
+        navigate('/login');
       }, 2000);
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Registration failed. Please check inputs.';
@@ -166,20 +165,6 @@ export const StudentRegisterPage = () => {
         </Link>
 
         <div style={{ maxWidth: '460px' }}>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: 'rgba(255, 255, 255, 0.15)',
-            padding: '6px 14px',
-            borderRadius: '9999px',
-            fontSize: '13px',
-            fontWeight: 600,
-            marginBottom: '16px'
-          }}>
-            <GraduationCap size={16} color="#93c5fd" />
-            <span>Join CHARUSAT Volunteer Network</span>
-          </div>
           <h2 style={{ fontSize: '32px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2, marginBottom: '14px' }}>
             Begin Your Volunteer & Leadership Journey
           </h2>
@@ -445,7 +430,7 @@ export const StudentRegisterPage = () => {
 
         <div style={{ marginTop: '20px', textAlign: 'center', fontSize: '13px', color: '#64748b' }}>
           Already have an account?{' '}
-          <Link to="/login/student" style={{ color: '#2563eb', fontWeight: 600 }}>
+          <Link to="/login" style={{ color: '#2563eb', fontWeight: 600 }}>
             Sign In here
           </Link>
         </div>

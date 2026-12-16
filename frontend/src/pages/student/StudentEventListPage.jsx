@@ -104,7 +104,7 @@ export const StudentEventListPage = () => {
           >
             <option value="All">All Types</option>
             <option value="Workshop">Workshop</option>
-            <option value="Seminar">Seminar</option>
+            <option value="Seminar/Webinar">Seminar/Webinar</option>
             <option value="NSS">NSS</option>
             <option value="Hackathon">Hackathon</option>
             <option value="Expert Lecture">Expert Lecture</option>

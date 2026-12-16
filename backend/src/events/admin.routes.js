@@ -4,7 +4,6 @@ const router = express.Router();
 const {
   getAllEvents,
   getEventById,
-  createEvent,
   updateEvent,
   deleteEvent,
   archiveEvent,
@@ -21,7 +20,6 @@ const authorize = require('../middleware/authorize');
 router.use(authenticate, authorize('admin'));
 
 router.get("/events", getAllEvents);
-router.post("/events", createEvent);
 router.get("/events/export", exportEventsToExcel);
 router.get("/events/:id", getEventById);
 router.put("/events/:id", updateEvent);

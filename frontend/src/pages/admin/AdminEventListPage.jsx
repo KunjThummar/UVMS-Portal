@@ -5,7 +5,8 @@ import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/common/StatusBadge';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Loader from '../../components/common/Loader';
-import { Search, Trash2, Archive, Calendar, Users, Eye, ArrowRight, Plus, Edit, FileSpreadsheet, Bell } from 'lucide-react';
+import EventActionsDropdown from '../../components/events/EventActionsDropdown';
+import { Search, Calendar, Users, Eye, ArrowRight, FileSpreadsheet } from 'lucide-react';
 import { formatDate, formatDateRange } from '../../utils/dateUtils';
 
 export const AdminEventListPage = () => {
@@ -119,7 +120,7 @@ export const AdminEventListPage = () => {
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 className="page-title">University Event Oversight</h1>
-          <p className="page-subtitle">Inspect all campus events, supervise capacities, create, or manage records.</p>
+          <p className="page-subtitle">Inspect all campus events, supervise capacities, or manage records.</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
           <button
@@ -133,10 +134,6 @@ export const AdminEventListPage = () => {
             <FileSpreadsheet size={18} />
             <span>{isExporting ? 'Exporting...' : 'Download Excel'}</span>
           </button>
-          <Link to="/admin/events/new" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-            <Plus size={18} />
-            <span>Create New Event</span>
-          </Link>
         </div>
       </div>
 
@@ -312,47 +309,14 @@ export const AdminEventListPage = () => {
                         <Eye size={14} />
                       </Link>
 
-                      <Link
-                        to={`/admin/events/${ev._id}/edit`}
-                        className="btn btn-outline btn-sm"
-                        style={{ fontSize: '12px', padding: '5px 8px', color: '#2563eb' }}
-                        title="Edit event"
-                      >
-                        <Edit size={14} />
-                      </Link>
-
-                      {!ev.isArchived && (
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          style={{ fontSize: '12px', color: '#b45309', borderColor: '#fde68a', padding: '5px 8px' }}
-                          onClick={() => setEventToArchive(ev)}
-                          title="Archive event"
-                        >
-                          <Archive size={14} />
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        style={{ fontSize: '12px', color: '#7c3aed', borderColor: '#ddd6fe', padding: '5px 8px' }}
-                        onClick={() => handleNotify(ev._id, ev.title)}
-                        disabled={notifyingEventId === ev._id}
-                        title="Dispatch email notification to eligible students"
-                      >
-                        <Bell size={14} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className="btn btn-danger btn-sm"
-                        style={{ fontSize: '12px', padding: '5px 8px' }}
-                        onClick={() => setEventToDelete(ev)}
-                        title="Permanently hard-delete event"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                      <EventActionsDropdown
+                        editTo={`/admin/events/${ev._id}/edit`}
+                        isArchived={ev.isArchived}
+                        isNotifying={notifyingEventId === ev._id}
+                        onNotify={() => handleNotify(ev._id, ev.title)}
+                        onArchive={() => setEventToArchive(ev)}
+                        onDelete={() => setEventToDelete(ev)}
+                      />
                     </div>
                   </td>
                 </tr>

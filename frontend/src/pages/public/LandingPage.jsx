@@ -1,19 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo.png';
 import campusImg from '../../assets/charusat-campus.jpg';
+import galleryService from '../../services/galleryService';
 import {
-  GraduationCap,
-  Briefcase,
-  Shield,
-  Award,
-  Users,
-  CalendarCheck,
-  CheckCircle,
-  ArrowRight
+  Image as ImageIcon,
+  X
 } from 'lucide-react';
 
 export const LandingPage = () => {
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [isLoadingGallery, setIsLoadingGallery] = useState(true);
+  const [activeImage, setActiveImage] = useState(null);
+
+  useEffect(() => {
+    const fetchGallery = async () => {
+      try {
+        const items = await galleryService.listImages();
+        setGalleryImages(Array.isArray(items) ? items : []);
+      } catch {
+        setGalleryImages([]);
+      } finally {
+        setIsLoadingGallery(false);
+      }
+    };
+    fetchGallery();
+  }, []);
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#f8fafc' }}>
       {/* Top University Nav */}
@@ -42,11 +55,11 @@ export const LandingPage = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <Link to="/login/student" className="btn btn-outline btn-sm">
-            Student Login
+          <Link to="/login" className="btn btn-outline btn-sm">
+            Login
           </Link>
-          <Link to="/login/faculty" className="btn btn-primary btn-sm">
-            Faculty Portal
+          <Link to="/register" className="btn btn-primary btn-sm">
+            Register
           </Link>
         </div>
       </header>
@@ -54,41 +67,25 @@ export const LandingPage = () => {
       {/* Hero Section with Campus Background */}
       <section style={{
         position: 'relative',
-        minHeight: '480px',
+        minHeight: '540px',
         display: 'flex',
+        flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '60px 24px',
+        padding: '72px 24px 56px',
         color: '#ffffff',
-        backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.85) 100%), url(${campusImg})`,
+        backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.86) 100%), url(${campusImg})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         textAlign: 'center'
       }}>
-        <div style={{ maxWidth: '850px', margin: '0 auto' }}>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: 'rgba(255, 255, 255, 0.15)',
-            backdropFilter: 'blur(8px)',
-            border: '1px solid rgba(255, 255, 255, 0.25)',
-            padding: '6px 16px',
-            borderRadius: '9999px',
-            fontSize: '13px',
-            fontWeight: 600,
-            marginBottom: '20px'
-          }}>
-            <Award size={15} color="#60a5fa" />
-            <span>Official University Volunteering & Leadership Platform</span>
-          </div>
-
+        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
           <h2 style={{
-            fontSize: '40px',
+            fontSize: '44px',
             fontWeight: 800,
             letterSpacing: '-0.03em',
-            lineHeight: 1.2,
-            marginBottom: '18px'
+            lineHeight: 1.18,
+            marginBottom: '20px'
           }}>
             Charotar University of Science & Technology
           </h2>
@@ -96,142 +93,269 @@ export const LandingPage = () => {
           <p style={{
             fontSize: '18px',
             color: '#e2e8f0',
-            lineHeight: 1.6,
-            marginBottom: '32px',
+            lineHeight: 1.65,
             maxWidth: '680px',
-            margin: '0 auto 32px'
+            margin: '0 auto'
           }}>
             Empowering students to connect with campus opportunities, coordinate university festivals,
-            and build verified volunteer leadership history.
+            and build a verified volunteer leadership portfolio across all institutes and departments.
           </p>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '16px', flexWrap: 'wrap' }}>
-            <Link to="/register/student" className="btn btn-primary btn-lg" style={{ background: '#2563eb', color: '#fff' }}>
-              <span>Student Registration</span>
-              <ArrowRight size={18} />
-            </Link>
-            <Link to="/login/student" className="btn btn-outline btn-lg" style={{ borderColor: 'rgba(255,255,255,0.4)', color: '#fff' }}>
-              Sign In to Portal
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* Role Access Cards */}
-      <section style={{ maxWidth: '1140px', margin: '-50px auto 40px', padding: '0 24px', width: '100%', zIndex: 10 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
-          {/* Student Card */}
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px', borderTop: '4px solid #2563eb' }}>
-            <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '10px',
-              background: '#eff6ff',
-              color: '#2563eb',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <GraduationCap size={26} />
-            </div>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>Student Portal</h3>
-            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, flex: 1 }}>
-              Browse verified events targeted to your department or institute. Apply as a Volunteer,
-              Sub-Coordinator, or Coordinator, and view your verified participation history.
-            </p>
-            <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
-              <Link to="/login/student" className="btn btn-primary btn-sm" style={{ flex: 1 }}>
-                Student Login
-              </Link>
-              <Link to="/register/student" className="btn btn-outline btn-sm">
-                Register
-              </Link>
-            </div>
-          </div>
-
-          {/* Faculty Card */}
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px', borderTop: '4px solid #7c3aed' }}>
-            <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '10px',
-              background: '#faf5ff',
-              color: '#7c3aed',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <Briefcase size={26} />
-            </div>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>Faculty Portal</h3>
-            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, flex: 1 }}>
-              Publish events with specific audience scopes, review applicants with past event experience
-              track records, and send automated announcements to eligible students.
-            </p>
-            <Link to="/login/faculty" className="btn btn-primary btn-sm" style={{ background: '#7c3aed', marginTop: '8px' }}>
-              Faculty Login
-            </Link>
-          </div>
-
-          {/* Admin Card */}
-          <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '14px', borderTop: '4px solid #0f172a' }}>
-            <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '10px',
-              background: '#f1f5f9',
-              color: '#0f172a',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <Shield size={26} />
-            </div>
-            <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>Admin Console</h3>
-            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5, flex: 1 }}>
-              Manage university institutes and departments, oversee all platform events and applications,
-              and maintain university student/faculty directories.
-            </p>
-            <Link to="/login/admin" className="btn btn-secondary btn-sm" style={{ marginTop: '8px' }}>
-              Admin Access
-            </Link>
-          </div>
+      {/* Past Events & Campus Gallery Section */}
+      <section style={{ maxWidth: '1140px', margin: '0 auto', padding: '64px 24px 72px', width: '100%' }}>
+        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+          <span style={{
+            display: 'inline-block',
+            fontSize: '12px',
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: '#2563eb',
+            background: '#eff6ff',
+            padding: '4px 12px',
+            borderRadius: '9999px',
+            marginBottom: '12px'
+          }}>
+            Campus Moments
+          </span>
+          <h3 style={{ fontSize: '28px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.02em' }}>
+            Past Events & Campus Gallery
+          </h3>
+          <p style={{ fontSize: '14px', color: '#64748b', marginTop: '8px', maxWidth: '580px', margin: '8px auto 0' }}>
+            Highlights from university festivals, volunteer drives, and leadership milestones across CHARUSAT.
+          </p>
         </div>
+
+        {isLoadingGallery ? (
+          <div style={{ textAlign: 'center', padding: '48px 16px', color: '#64748b', fontSize: '14px' }}>
+            Loading gallery...
+          </div>
+        ) : galleryImages.length === 0 ? (
+          <div style={{
+            background: '#ffffff',
+            border: '1px dashed #cbd5e1',
+            borderRadius: '16px',
+            padding: '56px 24px',
+            textAlign: 'center',
+            color: '#64748b'
+          }}>
+            <ImageIcon size={40} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
+            <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginBottom: '6px' }}>
+              Event Gallery Coming Soon
+            </h4>
+            <p style={{ fontSize: '13px', maxWidth: '420px', margin: '0 auto' }}>
+              Photos from past university events and campus activities will appear here once added by the administrator.
+            </p>
+          </div>
+        ) : galleryImages.length === 1 ? (
+          <div style={{ maxWidth: '340px', margin: '0 auto' }}>
+            {(() => {
+              const item = galleryImages[0];
+              return (
+                <div
+                  onClick={() => setActiveImage(item)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setActiveImage(item);
+                  }}
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column'
+                  }}
+                >
+                  <div style={{ height: '210px', background: '#f1f5f9', overflow: 'hidden', position: 'relative' }}>
+                    <img
+                      src={galleryService.getImageUrl(item._id)}
+                      alt={item.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                    <span style={{
+                      position: 'absolute',
+                      top: '12px',
+                      left: '12px',
+                      background: 'rgba(15, 23, 42, 0.78)',
+                      color: '#ffffff',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      backdropFilter: 'blur(4px)'
+                    }}>
+                      {item.category}
+                    </span>
+                  </div>
+                  <div style={{ padding: '18px 20px' }}>
+                    <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginBottom: item.caption ? '6px' : 0 }}>
+                      {item.title}
+                    </h4>
+                    {item.caption && (
+                      <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.55 }}>
+                        {item.caption}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+        ) : (
+          <div
+            className="gallery-marquee-wrapper"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)',
+              maskImage: 'linear-gradient(to right, transparent, black 4%, black 96%, transparent)'
+            }}
+          >
+            <div
+              className="gallery-marquee-track"
+              style={{ '--marquee-duration': `${Math.max(18, galleryImages.length * 6)}s` }}
+            >
+              {[...galleryImages, ...galleryImages].map((item, idx) => (
+                <div
+                  key={`${item._id}-${idx}`}
+                  onClick={() => setActiveImage(item)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setActiveImage(item);
+                  }}
+                  style={{
+                    flex: '0 0 320px',
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '14px',
+                    overflow: 'hidden',
+                    boxShadow: '0 2px 6px rgba(15, 23, 42, 0.05)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    transition: 'transform 0.2s ease, box-shadow 0.2s ease'
+                  }}
+                >
+                  <div style={{ height: '210px', background: '#f1f5f9', overflow: 'hidden', position: 'relative' }}>
+                    <img
+                      src={galleryService.getImageUrl(item._id)}
+                      alt={item.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                    <span style={{
+                      position: 'absolute',
+                      top: '12px',
+                      left: '12px',
+                      background: 'rgba(15, 23, 42, 0.78)',
+                      color: '#ffffff',
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      backdropFilter: 'blur(4px)'
+                    }}>
+                      {item.category}
+                    </span>
+                  </div>
+                  <div style={{ padding: '18px 20px' }}>
+                    <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', marginBottom: item.caption ? '6px' : 0 }}>
+                      {item.title}
+                    </h4>
+                    {item.caption && (
+                      <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.55 }}>
+                        {item.caption}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
-      {/* Platform Features Grid */}
-      <section style={{ maxWidth: '1140px', margin: '30px auto', padding: '0 24px', width: '100%' }}>
-        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <h3 style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>Designed for Official University Operations</h3>
-          <p style={{ fontSize: '14px', color: '#64748b', marginTop: '6px' }}>Streamlining campus engagement across departments and institutes</p>
+      {/* Lightbox Modal for Full-Size Image Preview */}
+      {activeImage && (
+        <div
+          onClick={() => setActiveImage(null)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.85)',
+            backdropFilter: 'blur(4px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            zIndex: 100
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: '#ffffff',
+              borderRadius: '16px',
+              maxWidth: '820px',
+              width: '100%',
+              overflow: 'hidden',
+              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.45)',
+              position: 'relative'
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setActiveImage(null)}
+              aria-label="Close preview"
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                width: '36px',
+                height: '36px',
+                borderRadius: '9999px',
+                background: 'rgba(15, 23, 42, 0.75)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer'
+              }}
+            >
+              <X size={18} />
+            </button>
+            <img
+              src={galleryService.getImageUrl(activeImage._id)}
+              alt={activeImage.title}
+              style={{ width: '100%', maxHeight: '70vh', objectFit: 'contain', background: '#0f172a', display: 'block' }}
+            />
+            <div style={{ padding: '18px 24px' }}>
+              <span style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#2563eb',
+                background: '#eff6ff',
+                padding: '3px 10px',
+                borderRadius: '9999px'
+              }}>
+                {activeImage.category}
+              </span>
+              <h4 style={{ fontSize: '18px', fontWeight: 700, color: '#0f172a', marginTop: '8px' }}>
+                {activeImage.title}
+              </h4>
+              {activeImage.caption && (
+                <p style={{ fontSize: '14px', color: '#64748b', marginTop: '4px', lineHeight: 1.5 }}>
+                  {activeImage.caption}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '24px' }}>
-          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '24px' }}>
-            <CalendarCheck size={28} color="#2563eb" style={{ marginBottom: '14px' }} />
-            <h4 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '8px' }}>Targeted Eligibility</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
-              Events can be scoped to the entire University, specific Institutes (e.g. CSPIT, DEPSTAR), or designated Departments.
-            </p>
-          </div>
-
-          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '24px' }}>
-            <Users size={28} color="#7c3aed" style={{ marginBottom: '14px' }} />
-            <h4 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '8px' }}>Multi-Role Applications</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
-              Students can apply for Coordinator, Sub-Coordinator, or Volunteer positions, showcasing previous experience.
-            </p>
-          </div>
-
-          <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '24px' }}>
-            <Award size={28} color="#059669" style={{ marginBottom: '14px' }} />
-            <h4 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '8px' }}>Tracked Participation</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
-              Faculties inspect applicant past event history directly during review, while students build a verified history portfolio.
-            </p>
-          </div>
-        </div>
-      </section>
+      )}
 
       {/* Footer */}
       <footer style={{
@@ -244,12 +368,15 @@ export const LandingPage = () => {
         textAlign: 'center'
       }}>
         <div style={{ maxWidth: '1140px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '10px' }}>
-            <span style={{ color: '#ffffff', fontWeight: 700, fontSize: '15px' }}>CHARUSAT</span>
+          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center', gap: '10px' }}>
+            <span style={{ color: '#ffffff', fontWeight: 700, fontSize: '15px' }}>CHARUSAT </span>
             <span>•</span>
-            <span>Charotar University of Science and Technology, Changa - 388421</span>
+            <span>University Volunteer Management System</span>
+            <span>•</span>
+            <Link to="/about" style={{ color: '#93c5fd', fontWeight: 600, textDecoration: 'none' }}>
+              About
+            </Link>
           </div>
-          <p>© {new Date().getFullYear()} CHARUSAT University Volunteer Management System. All rights reserved.</p>
         </div>
       </footer>
     </div>

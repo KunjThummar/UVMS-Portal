@@ -14,7 +14,6 @@ import {
   Lock,
   Building2,
   Building,
-  Briefcase,
   ArrowRight,
   ArrowLeft,
   CheckCircle2,
@@ -141,7 +140,7 @@ export const FacultyRegisterPage = () => {
       setIsSuccess(true);
       showSuccess('Faculty account registered successfully! Redirecting to login...');
       setTimeout(() => {
-        navigate('/login/faculty');
+        navigate('/login');
       }, 2000);
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Registration failed. Please check inputs.';
@@ -171,20 +170,6 @@ export const FacultyRegisterPage = () => {
         </Link>
 
         <div style={{ maxWidth: '460px' }}>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            background: 'rgba(255, 255, 255, 0.15)',
-            padding: '6px 14px',
-            borderRadius: '9999px',
-            fontSize: '13px',
-            fontWeight: 600,
-            marginBottom: '16px'
-          }}>
-            <Briefcase size={16} color="#e9d5ff" />
-            <span>Faculty Administration Portal</span>
-          </div>
           <h2 style={{ fontSize: '32px', fontWeight: 800, letterSpacing: '-0.02em', lineHeight: 1.2, marginBottom: '14px' }}>
             Faculty Coordinator Registration
           </h2>
@@ -228,9 +213,9 @@ export const FacultyRegisterPage = () => {
             <CheckCircle2 size={48} color="#059669" style={{ margin: '0 auto 12px' }} />
             <h3 style={{ fontSize: '18px', fontWeight: 700, color: '#065f46' }}>Account Created!</h3>
             <p style={{ fontSize: '14px', color: '#047857', marginTop: '6px' }}>
-              Redirecting you to the Faculty Login page...
+              Redirecting you to the Login page...
             </p>
-            <Link to="/login/faculty" className="btn btn-primary btn-sm" style={{ marginTop: '16px', background: '#7c3aed' }}>
+            <Link to="/login" className="btn btn-primary btn-sm" style={{ marginTop: '16px', background: '#7c3aed' }}>
               Go to Login Now
             </Link>
           </div>
@@ -439,8 +424,8 @@ export const FacultyRegisterPage = () => {
 
         <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #e2e8f0', textAlign: 'center', fontSize: '13px' }}>
           <span style={{ color: '#64748b' }}>Already registered? </span>
-          <Link to="/login/faculty" style={{ color: '#7c3aed', fontWeight: 600 }}>
-            Sign In to Faculty Portal →
+          <Link to="/login" style={{ color: '#7c3aed', fontWeight: 600 }}>
+            Sign In to Portal →
           </Link>
         </div>
       </div>

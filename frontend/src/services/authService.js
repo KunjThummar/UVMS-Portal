@@ -1,6 +1,12 @@
 import axiosInstance from '../api/axiosInstance';
 
 export const authService = {
+  // Unified Email-Based Login
+  login: async (email, password) => {
+    const res = await axiosInstance.post('/auth/login', { email, password });
+    return res.data?.data || res.data;
+  },
+
   // Student Auth
   loginStudent: async (email, password) => {
     const res = await axiosInstance.post('/auth/student/login', { email, password });

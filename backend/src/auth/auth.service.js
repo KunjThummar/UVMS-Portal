@@ -247,6 +247,70 @@ const loginAdmin = async (email, password) => {
 };
 
 // ====================
+// UNIFIED EMAIL LOGIN
+// ====================
+
+const loginByEmail = async (email, password) => {
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (UNIVERSITY_STUDENT_EMAIL_REGEX.test(normalizedEmail)) {
+        const result = await loginStudent(normalizedEmail, password);
+        return {
+            token: result.token,
+            role: "student",
+            user: result.student,
+        };
+    }
+
+    if (UNIVERSITY_FACULTY_EMAIL_REGEX.test(normalizedEmail)) {
+        const admin = await Administrator.findOne({ email: normalizedEmail });
+        if (admin) {
+            if (admin.isActive === false) {
+                throw new ApiError(403, "Your account has been deactivated.");
+            }
+            const isAdminPasswordCorrect = await bcrypt.compare(password, admin.passwordHash);
+            if (!isAdminPasswordCorrect) {
+                throw new ApiError(401, "Invalid email or password.");
+            }
+            const token = generateToken(admin._id, "admin");
+            const adminProfile = admin.toObject();
+            delete adminProfile.passwordHash;
+            return {
+                token,
+                role: "admin",
+                user: adminProfile,
+            };
+        }
+
+        const faculty = await Faculty.findOne({ email: normalizedEmail });
+        if (faculty) {
+            if (!faculty.isActive) {
+                throw new ApiError(403, "Your account has been deactivated.");
+            }
+            const isFacultyPasswordCorrect = await bcrypt.compare(password, faculty.passwordHash);
+            if (!isFacultyPasswordCorrect) {
+                throw new ApiError(401, "Invalid email or password.");
+            }
+            const token = generateToken(faculty._id, "faculty");
+            const facultyProfile = faculty.toObject();
+            delete facultyProfile.passwordHash;
+            return {
+                token,
+                role: "faculty",
+                user: facultyProfile,
+            };
+        }
+
+        throw new ApiError(401, "Invalid email or password.");
+    }
+
+    throw new ApiError(
+        400,
+        "Please use your official university email (@charusat.edu.in or @charusat.ac.in)."
+    );
+};
+
+// ====================
 // GET PROFILE BY ROLE
 // ====================
 
@@ -364,6 +428,7 @@ module.exports = {
     registerFaculty,
     loginFaculty,
     loginAdmin,
+    loginByEmail,
     getProfileByRole,
     forgotPassword,
     resetPassword,

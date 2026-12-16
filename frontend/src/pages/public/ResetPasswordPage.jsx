@@ -46,7 +46,7 @@ export const ResetPasswordPage = () => {
       setIsSuccess(true);
       showSuccess('Password reset successfully! Please log in.');
       setTimeout(() => {
-        navigate('/login/student');
+        navigate('/login');
       }, 2500);
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Invalid or expired reset link. Please request a new one.';
@@ -156,7 +156,7 @@ export const ResetPasswordPage = () => {
             <p style={{ fontSize: '14px', color: '#15803d', marginBottom: '20px' }}>
               Redirecting you to the login page...
             </p>
-            <Link to="/login/student" className="btn btn-primary" style={{ textDecoration: 'none' }}>
+            <Link to="/login" className="btn btn-primary" style={{ textDecoration: 'none' }}>
               Go to Login Now
             </Link>
           </div>

@@ -128,7 +128,7 @@ export const FacultyExploreEventsPage = () => {
             onChange={(e) => setTypeFilter(e.target.value)}
           >
             <option value="All">All Types</option>
-            <option value="Seminar">Seminar</option>
+            <option value="Seminar/Webinar">Seminar/Webinar</option>
             <option value="Workshop">Workshop</option>
             <option value="NSS">NSS</option>
             <option value="Hackathon">Hackathon</option>

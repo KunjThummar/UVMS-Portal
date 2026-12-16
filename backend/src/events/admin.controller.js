@@ -1,6 +1,6 @@
 const eventService = require('../events/event.service');
 const applicationService = require('../applications/application.service');
-const {validateCreateEvent , validateUpdateEvent} = require('../events/event.validation');
+const { validateUpdateEvent } = require('../events/event.validation');
 const { generateEventsMasterWorkbook } = require('./event.excel.service');
 const { notifyEligibleStudents } = require('../notifications/email.service');
 
@@ -20,22 +20,6 @@ async function getEventById(req, res) {
   try {
     const event = await eventService.getEventById(req.params.id);
     return res.status(200).json({ success: true, data: event });
-  } catch (error) {
-    const statusCode = error.statusCode || 500;
-    return res.status(statusCode).json({ success: false, message: error.message });
-  }
-}
-
-async function createEvent(req, res) {
-  const { isValid, errors } = validateCreateEvent(req.body);
-
-  if (!isValid) {
-    return res.status(400).json({ success: false, errors });
-  }
-
-  try {
-    const event = await eventService.createEvent(req.body, req.user.id);
-    return res.status(201).json({ success: true, data: event });
   } catch (error) {
     const statusCode = error.statusCode || 500;
     return res.status(statusCode).json({ success: false, message: error.message });
@@ -191,7 +175,6 @@ async function notifyStudents(req, res) {
 module.exports = {
     getAllEvents,
     getEventById,
-    createEvent,
     updateEvent,
     archiveEvent,
     getAllApplications,

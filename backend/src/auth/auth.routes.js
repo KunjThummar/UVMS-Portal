@@ -8,6 +8,7 @@ const {
   registerFaculty,
   loginFaculty,
   loginAdmin,
+  login,
   logout,
   getMe,
   forgotPassword,
@@ -15,6 +16,11 @@ const {
 } = require("./auth.controller");
 
 const authenticate = require("../middleware/authenticate");
+
+// ===============================
+// Unified Login Route
+// ===============================
+router.post("/login", login);
 
 // ===============================
 // Student Routes

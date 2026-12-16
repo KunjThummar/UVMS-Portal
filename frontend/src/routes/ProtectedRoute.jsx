@@ -27,14 +27,7 @@ export const ProtectedRoute = ({ allowedRoles, children }) => {
   }
 
   if (!user || !role) {
-    // Determine the most appropriate login redirect
-    const requestedPath = location.pathname;
-    let targetLogin = '/';
-    if (requestedPath.startsWith('/student')) targetLogin = '/login/student';
-    else if (requestedPath.startsWith('/faculty')) targetLogin = '/login/faculty';
-    else if (requestedPath.startsWith('/admin')) targetLogin = '/login/admin';
-
-    return <Navigate to={targetLogin} state={{ from: location }} replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   const normalizedAllowedRoles = Array.isArray(allowedRoles)

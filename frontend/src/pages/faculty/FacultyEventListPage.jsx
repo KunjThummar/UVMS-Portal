@@ -6,15 +6,12 @@ import facultyEventService from '../../services/facultyEventService';
 import StatusBadge from '../../components/common/StatusBadge';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Loader from '../../components/common/Loader';
+import EventActionsDropdown from '../../components/events/EventActionsDropdown';
 import {
   PlusCircle,
   Search,
   Calendar,
   Users,
-  Edit,
-  RotateCcw,
-  Archive,
-  Bell,
   ArrowRight
 } from 'lucide-react';
 import { formatDate, formatDateRange } from '../../utils/dateUtils';
@@ -230,51 +227,15 @@ export const FacultyEventListPage = () => {
                         )}
 
                         {isOwner && (
-                          <>
-                            <Link
-                              to={`/faculty/events/${ev._id}/edit`}
-                              className="btn btn-outline btn-sm"
-                              style={{ fontSize: '12px', padding: '6px 10px' }}
-                              title="Edit event"
-                            >
-                              <Edit size={13} />
-                            </Link>
-
-                            {ev.status !== 'Open' && (
-                              <button
-                                type="button"
-                                className="btn btn-outline btn-sm"
-                                style={{ fontSize: '12px', color: '#059669', borderColor: '#a7f3d0' }}
-                                onClick={() => handleReopen(ev._id, ev.title)}
-                                title="Reopen applications"
-                              >
-                                <RotateCcw size={13} />
-                              </button>
-                            )}
-
-                            {!ev.isArchived && (
-                              <button
-                                type="button"
-                                className="btn btn-outline btn-sm"
-                                style={{ fontSize: '12px', color: '#b45309', borderColor: '#fde68a' }}
-                                onClick={() => setSelectedEventForArchive(ev)}
-                                title="Archive event"
-                              >
-                                <Archive size={13} />
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              style={{ fontSize: '12px', color: '#7c3aed', borderColor: '#ddd6fe' }}
-                              onClick={() => handleNotify(ev._id, ev.title)}
-                              disabled={notifyingEventId === ev._id}
-                              title="Dispatch email notification to eligible students"
-                            >
-                              <Bell size={13} />
-                            </button>
-                          </>
+                          <EventActionsDropdown
+                            editTo={`/faculty/events/${ev._id}/edit`}
+                            canReopen={ev.status !== 'Open'}
+                            isArchived={ev.isArchived}
+                            isNotifying={notifyingEventId === ev._id}
+                            onReopen={() => handleReopen(ev._id, ev.title)}
+                            onNotify={() => handleNotify(ev._id, ev.title)}
+                            onArchive={() => setSelectedEventForArchive(ev)}
+                          />
                         )}
                       </div>
                     </td>

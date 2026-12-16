@@ -14,8 +14,7 @@ import {
   Users,
   Building2,
   Building,
-  ArrowRight,
-  Plus
+  ArrowRight
 } from 'lucide-react';
 
 export const AdminDashboardPage = () => {

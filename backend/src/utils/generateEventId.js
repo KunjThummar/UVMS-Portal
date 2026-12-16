@@ -2,13 +2,11 @@ const EventCounter = require('../models/EventCounter');
 
 const EVENT_TYPE_CODES = {
   'Hackathon': 1,
-  'Hackthon': 1,
-  'Seminar': 2,
   'Seminar/Webinar': 2,
   'Workshop': 3,
   'NSS': 4,
   'Expert Lecture': 5,
-  'other': 7
+  'other': 6
 };
 
 async function generateEventId(eventDate, eventType) {

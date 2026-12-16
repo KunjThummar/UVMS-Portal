@@ -5,9 +5,9 @@ import Layout from '../components/layout/Layout';
 
 // Public Pages
 import LandingPage from '../pages/public/LandingPage';
-import StudentLoginPage from '../pages/public/StudentLoginPage';
-import FacultyLoginPage from '../pages/public/FacultyLoginPage';
-import AdminLoginPage from '../pages/public/AdminLoginPage';
+import AboutPage from '../pages/public/AboutPage';
+import LoginPage from '../pages/public/LoginPage';
+import RegisterPage from '../pages/public/RegisterPage';
 import StudentRegisterPage from '../pages/public/StudentRegisterPage';
 import FacultyRegisterPage from '../pages/public/FacultyRegisterPage';
 import ForgotPasswordPage from '../pages/public/ForgotPasswordPage';
@@ -40,15 +40,19 @@ import AdminStudentsPage from '../pages/admin/AdminStudentsPage';
 import AdminFacultyPage from '../pages/admin/AdminFacultyPage';
 import AdminInstitutesPage from '../pages/admin/AdminInstitutesPage';
 import AdminDepartmentsPage from '../pages/admin/AdminDepartmentsPage';
+import AdminGalleryPage from '../pages/admin/AdminGalleryPage';
 
 export const AppRoutes = () => {
   return (
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login/student" element={<StudentLoginPage />} />
-      <Route path="/login/faculty" element={<FacultyLoginPage />} />
-      <Route path="/login/admin" element={<AdminLoginPage />} />
+      <Route path="/about" element={<AboutPage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/login/student" element={<Navigate to="/login" replace />} />
+      <Route path="/login/faculty" element={<Navigate to="/login" replace />} />
+      <Route path="/login/admin" element={<Navigate to="/login" replace />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route path="/register/student" element={<StudentRegisterPage />} />
       <Route path="/register/faculty" element={<FacultyRegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -105,13 +109,13 @@ export const AppRoutes = () => {
         <Route index element={<Navigate to="dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="events" element={<AdminEventListPage />} />
-        <Route path="events/new" element={<FacultyEventFormPage />} />
         <Route path="events/:id/edit" element={<FacultyEventFormPage />} />
         <Route path="applications" element={<AdminApplicationsPage />} />
         <Route path="students" element={<AdminStudentsPage />} />
         <Route path="faculty" element={<AdminFacultyPage />} />
         <Route path="institutes" element={<AdminInstitutesPage />} />
         <Route path="departments" element={<AdminDepartmentsPage />} />
+        <Route path="gallery" element={<AdminGalleryPage />} />
       </Route>
 
       {/* 404 Fallback */}

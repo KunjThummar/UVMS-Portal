@@ -187,6 +187,47 @@ const loginAdmin = async (req, res) => {
 };
 
 // ===============================
+// Unified Email-Based Login
+// ===============================
+const login = async (req, res) => {
+    try {
+        const { error, value } = validateLogin(req.body);
+
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                errors: error.details.map((err) => err.message),
+            });
+        }
+
+        const result = await authService.loginByEmail(
+            value.email,
+            value.password
+        );
+
+        res.cookie("token", result.token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite:
+                process.env.NODE_ENV === "production" ? "none" : "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/",
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful.",
+            data: result,
+        });
+    } catch (error) {
+        return res.status(error.statusCode || 401).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+// ===============================
 // Logout
 // ===============================
 const logout = async (req, res) => {
@@ -288,6 +329,7 @@ module.exports = {
     registerFaculty,
     loginFaculty,
     loginAdmin,
+    login,
     logout,
     getMe,
     forgotPassword,

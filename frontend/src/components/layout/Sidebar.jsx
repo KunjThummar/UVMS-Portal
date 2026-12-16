@@ -12,7 +12,8 @@ import {
   Building2,
   Building,
   GraduationCap,
-  Compass
+  Compass,
+  Image
 } from 'lucide-react';
 
 export const Sidebar = ({ isCollapsed }) => {
@@ -49,6 +50,7 @@ export const Sidebar = ({ isCollapsed }) => {
         { to: '/admin/faculty', label: 'Faculty Directory', icon: Users },
         { to: '/admin/institutes', label: 'Institutes', icon: Building2 },
         { to: '/admin/departments', label: 'Departments', icon: Building },
+        { to: '/admin/gallery', label: 'Event Gallery', icon: Image },
       ];
     }
 

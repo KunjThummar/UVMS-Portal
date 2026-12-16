@@ -13,13 +13,17 @@ const studentAdminRoutes = require("./students/admin.routes");
 const facultyRoutes = require("./events/faculty.routes");
 const facultyAdminRoutes = require("./faculty/admin.routes");
 const adminRoutes = require("./events/admin.routes");
+const galleryRoutes = require("./gallery/gallery.routes");
 
 const app = express();
 
 // Global Middlewares
-app.use(helmet());
+app.use(helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 app.use(cors({
     origin: [
+        'http://localhost:3000',
         'http://localhost:5173',
         'https://uvms-frontend.onrender.com'
     ],
@@ -48,6 +52,7 @@ app.use("/api/student", studentRoutes);
 app.use("/api/admin/students", studentAdminRoutes);
 app.use("/api/admin/faculty", facultyAdminRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/gallery", galleryRoutes);
 
 startServer(app);
 
