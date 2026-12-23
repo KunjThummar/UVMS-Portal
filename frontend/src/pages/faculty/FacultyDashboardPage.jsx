@@ -12,8 +12,7 @@ import {
   CheckCircle2,
   Clock,
   ArrowRight,
-  Briefcase,
-  AlertCircle
+  Briefcase
 } from 'lucide-react';
 import { formatDate } from '../../utils/dateUtils';
 
@@ -54,11 +53,11 @@ export const FacultyDashboardPage = () => {
   const totalApproved = myEvents.reduce((acc, curr) => acc + (curr.approvedCount || 0), 0);
 
   return (
-    <div>
+    <div className="fade-in-up">
       {/* Welcome Banner */}
       <div style={{
-        background: 'linear-gradient(135deg, #4c1d95 0%, #7c3aed 100%)',
-        borderRadius: '16px',
+        background: 'linear-gradient(135deg, #123E6A 0%, #1E548A 100%)',
+        borderRadius: 'var(--radius-lg)',
         padding: '28px 32px',
         color: '#ffffff',
         marginBottom: '28px',
@@ -67,22 +66,25 @@ export const FacultyDashboardPage = () => {
         justifyContent: 'space-between',
         flexWrap: 'wrap',
         gap: '20px',
-        boxShadow: '0 4px 20px rgba(124, 58, 237, 0.15)'
+        boxShadow: 'var(--shadow-lg)'
       }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.2)', padding: '4px 12px', borderRadius: '9999px', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
-            <Briefcase size={14} color="#fde047" />
-            <span>Faculty Event Management</span>
-          </div>
-          <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '6px', letterSpacing: '-0.02em' }}>
+          <h1 style={{
+            fontFamily: 'var(--font-heading)',
+            fontSize: '26px',
+            fontWeight: 700,
+            color: '#ffffff',
+            marginBottom: '6px',
+            letterSpacing: '-0.02em'
+          }}>
             Welcome, Professor {user?.fullName}!
           </h1>
-          <p style={{ fontSize: '14px', color: '#ede9fe' }}>
+          <p style={{ fontSize: '14px', color: '#E2E8F0' }}>
             Publish campus volunteer opportunities, evaluate applicant experience, and coordinate student teams.
           </p>
         </div>
 
-        <Link to="/faculty/events/new" className="btn" style={{ background: '#ffffff', color: '#5b21b6', fontWeight: 700 }}>
+        <Link to="/faculty/events/new" className="btn btn-accent">
           <PlusCircle size={16} /> Create New Event
         </Link>
       </div>
@@ -90,8 +92,8 @@ export const FacultyDashboardPage = () => {
       {/* KPI Stats Grid */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-            <Calendar size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)' }}>
+            <Calendar size={24} />
           </div>
           <div>
             <div className="stat-val">{myEvents.length}</div>
@@ -100,8 +102,8 @@ export const FacultyDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
-            <Clock size={26} />
+          <div className="stat-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+            <Clock size={24} />
           </div>
           <div>
             <div className="stat-val">{activeEvents.length}</div>
@@ -110,8 +112,8 @@ export const FacultyDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
-            <Users size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-accent-light)', color: 'var(--color-accent)' }}>
+            <Users size={24} />
           </div>
           <div>
             <div className="stat-val">{totalApproved}</div>
@@ -120,8 +122,8 @@ export const FacultyDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#fffbeb', color: '#d97706' }}>
-            <CheckCircle2 size={26} />
+          <div className="stat-icon" style={{ background: '#FFFBEB', color: '#D97706' }}>
+            <CheckCircle2 size={24} />
           </div>
           <div>
             <div className="stat-val">{totalCapacity}</div>
@@ -134,21 +136,21 @@ export const FacultyDashboardPage = () => {
       <div className="card">
         <div className="card-header">
           <h3 className="card-title">My Recent Events</h3>
-          <Link to="/faculty/events" style={{ fontSize: '13px', color: '#7c3aed', fontWeight: 600 }}>
+          <Link to="/faculty/events" style={{ fontSize: '13px', color: 'var(--color-primary)', fontWeight: 600 }}>
             Manage All Events ({myEvents.length}) →
           </Link>
         </div>
 
         {myEvents.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '48px 20px', color: '#64748b' }}>
-            <Calendar size={40} color="#cbd5e1" style={{ margin: '0 auto 16px' }} />
-            <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#1e293b', marginBottom: '6px' }}>
+          <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--color-text-muted)' }}>
+            <Calendar size={40} color="#CBD5E1" style={{ margin: '0 auto 16px' }} />
+            <h3 style={{ fontSize: '17px', fontWeight: 600, color: 'var(--color-text)', marginBottom: '6px' }}>
               No Events Created Yet
             </h3>
             <p style={{ fontSize: '14px', maxWidth: '420px', margin: '0 auto 20px' }}>
               Publish your first campus event to begin recruiting student volunteers and coordinators.
             </p>
-            <Link to="/faculty/events/new" className="btn btn-primary btn-sm" style={{ background: '#7c3aed' }}>
+            <Link to="/faculty/events/new" className="btn btn-accent btn-sm">
               <PlusCircle size={15} /> Publish An Event
             </Link>
           </div>
@@ -169,22 +171,22 @@ export const FacultyDashboardPage = () => {
                 {myEvents.slice(0, 5).map((ev) => (
                   <tr key={ev._id}>
                     <td>
-                      <span style={{ fontWeight: 700, color: '#0f172a', fontSize: '14px' }}>
+                      <span style={{ fontWeight: 500, color: 'var(--color-text)', fontSize: '14px' }}>
                         {ev.title}
                       </span>
                     </td>
                     <td>
-                      <span style={{ fontSize: '12px', fontWeight: 600, color: '#475569' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 500, color: 'var(--color-text-muted)' }}>
                         {ev.eventLevel}
                       </span>
                     </td>
                     <td>
-                      <span style={{ fontSize: '13px', color: '#334155' }}>
+                      <span style={{ fontSize: '13px', color: 'var(--color-text)' }}>
                         {formatDate(ev.eventDate)}
                       </span>
                     </td>
                     <td>
-                      <span style={{ fontWeight: 600, color: '#1e293b', fontSize: '13px' }}>
+                      <span style={{ fontWeight: 500, color: 'var(--color-text)', fontSize: '13px' }}>
                         {ev.approvedCount || 0} / {ev.volunteerCapacity}
                       </span>
                     </td>

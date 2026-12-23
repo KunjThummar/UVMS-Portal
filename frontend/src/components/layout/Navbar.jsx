@@ -1,10 +1,10 @@
 import React from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { LogOut, User as UserIcon, Shield, GraduationCap, Briefcase } from 'lucide-react';
+import { LogOut, User as UserIcon, Shield, GraduationCap, Briefcase, Menu } from 'lucide-react';
 import logoImg from '../../assets/logo.png';
 
-export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
+export const Navbar = ({ onToggleSidebar }) => {
   const { user, role, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -22,11 +22,11 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '6px',
-          background: '#eff6ff',
-          color: '#2563eb',
-          border: '1px solid #bfdbfe',
-          padding: '4px 10px',
-          borderRadius: '9999px',
+          background: 'var(--color-primary-light)',
+          color: 'var(--color-primary)',
+          border: '1px solid var(--primary-200)',
+          padding: '5px 12px',
+          borderRadius: 'var(--radius-full)',
           fontSize: '12px',
           fontWeight: 600
         }}>
@@ -40,11 +40,11 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
           display: 'inline-flex',
           alignItems: 'center',
           gap: '6px',
-          background: '#faf5ff',
-          color: '#7c3aed',
-          border: '1px solid #ddd6fe',
-          padding: '4px 10px',
-          borderRadius: '9999px',
+          background: 'var(--color-accent-light)',
+          color: 'var(--color-accent-hover)',
+          border: '1px solid #FCD5B5',
+          padding: '5px 12px',
+          borderRadius: 'var(--radius-full)',
           fontSize: '12px',
           fontWeight: 600
         }}>
@@ -57,11 +57,11 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '6px',
-        background: '#fef2f2',
-        color: '#dc2626',
-        border: '1px solid #fecaca',
-        padding: '4px 10px',
-        borderRadius: '9999px',
+        background: '#FEF2F2',
+        color: '#DC2626',
+        border: '1px solid #FECACA',
+        padding: '5px 12px',
+        borderRadius: 'var(--radius-full)',
         fontSize: '12px',
         fontWeight: 600
       }}>
@@ -71,70 +71,60 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
   };
 
   return (
-    <header style={{
-      height: '70px',
-      background: '#ffffff',
-      borderBottom: '1px solid #e2e8f0',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      padding: '0 24px',
-      position: 'sticky',
-      top: 0,
-      zIndex: 100,
-      boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.05)'
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '18px' }}>
+    <header className="uvms-navbar">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <button
           onClick={onToggleSidebar}
           style={{
-            background: 'none',
-            border: 'none',
+            background: 'var(--color-bg)',
+            border: '1px solid var(--border-light)',
             padding: '8px',
-            borderRadius: '8px',
+            borderRadius: 'var(--radius-btn)',
             cursor: 'pointer',
             display: 'flex',
-            color: '#475569'
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--color-primary)',
+            transition: 'all var(--transition-fast)'
           }}
           title="Toggle Navigation Menu"
+          aria-label="Toggle Navigation Menu"
         >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
+          <Menu size={20} />
         </button>
 
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '14px', textDecoration: 'none' }}>
+        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
           <img src={logoImg} alt="CHARUSAT" style={{ height: '42px', objectFit: 'contain' }} />
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            <span style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+            <span className="font-heading" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-primary)', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
               CHARUSAT UVMS
             </span>
-            <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>
-              Volunteer Management System
+            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 500 }}>
+              University Volunteer Management
             </span>
           </div>
         </Link>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        {getRoleBadge()}
+        <div className="user-text-hide">
+          {getRoleBadge()}
+        </div>
 
         {user && (
           <div style={{
             display: 'flex',
             alignItems: 'center',
             gap: '10px',
-            paddingLeft: '12px',
-            borderLeft: '1px solid #e2e8f0'
+            paddingLeft: '14px',
+            borderLeft: '1px solid var(--border-light)'
           }}>
             <div style={{
               width: '36px',
               height: '36px',
               borderRadius: '50%',
-              background: '#eff6ff',
-              color: '#2563eb',
+              background: 'var(--color-primary-light)',
+              color: 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -143,11 +133,11 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
             }}>
               {user?.fullName ? user.fullName.charAt(0).toUpperCase() : <UserIcon size={18} />}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }} className="user-text-hide">
-              <span style={{ fontSize: '13px', fontWeight: 600, color: '#1e293b' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.25 }} className="user-text-hide">
+              <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text)' }}>
                 {user?.fullName || 'User'}
               </span>
-              <span style={{ fontSize: '11px', color: '#64748b' }}>
+              <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
                 {user?.studentId || user?.email}
               </span>
             </div>
@@ -158,16 +148,14 @@ export const Navbar = ({ onToggleSidebar, isSidebarCollapsed }) => {
           onClick={handleLogout}
           className="btn btn-outline btn-sm"
           style={{
-            borderColor: '#fecaca',
-            color: '#dc2626',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px'
+            borderColor: '#FECACA',
+            color: '#DC2626',
+            borderRadius: 'var(--radius-btn)'
           }}
           title="Sign out of account"
         >
           <LogOut size={15} />
-          <span>Logout</span>
+          <span className="user-text-hide">Logout</span>
         </button>
       </div>
     </header>

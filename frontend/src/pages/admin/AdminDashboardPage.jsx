@@ -68,15 +68,15 @@ export const AdminDashboardPage = () => {
   }
 
   return (
-    <div>
+    <div className="fade-in-up">
       {/* Header Banner */}
       <div style={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        borderRadius: '16px',
+        background: 'linear-gradient(135deg, #172B4D 0%, #123E6A 100%)',
+        borderRadius: 'var(--radius-lg)',
         padding: '28px 32px',
         color: '#ffffff',
         marginBottom: '28px',
-        boxShadow: '0 4px 20px rgba(15, 23, 42, 0.15)',
+        boxShadow: 'var(--shadow-lg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -84,23 +84,33 @@ export const AdminDashboardPage = () => {
         gap: '16px'
       }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.1)', padding: '4px 12px', borderRadius: '9999px', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
-            <Shield size={14} color="#94a3b8" />
-            <span>Central Management Console</span>
-          </div>
-          <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '6px' }}>
+          <h1 style={{
+            fontFamily: 'var(--font-heading)',
+            fontSize: '26px',
+            fontWeight: 700,
+            color: '#ffffff',
+            marginBottom: '6px'
+          }}>
             CHARUSAT University Control Hub
           </h1>
-          <p style={{ fontSize: '14px', color: '#94a3b8' }}>
+          <p style={{ fontSize: '14px', color: '#CBD5E1' }}>
             Platform-wide governance, event supervision, user accounts, and university structure.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <Link to="/admin/institutes" className="btn btn-primary btn-sm" style={{ background: '#2563eb' }}>
+        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+          <Link to="/admin/institutes" className="btn btn-accent btn-sm">
             <Building2 size={15} /> Manage Institutes
           </Link>
-          <Link to="/admin/events" className="btn btn-secondary btn-sm">
+          <Link
+            to="/admin/events"
+            className="btn btn-sm"
+            style={{
+              background: 'rgba(255, 255, 255, 0.14)',
+              color: '#ffffff',
+              border: '1px solid rgba(255, 255, 255, 0.25)'
+            }}
+          >
             <Calendar size={15} /> Supervise Events
           </Link>
         </div>
@@ -109,8 +119,8 @@ export const AdminDashboardPage = () => {
       {/* KPI Stats Grid */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
-            <GraduationCap size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)' }}>
+            <GraduationCap size={24} />
           </div>
           <div>
             <div className="stat-val">{counts.students}</div>
@@ -119,8 +129,8 @@ export const AdminDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-            <Users size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-accent-light)', color: 'var(--color-accent)' }}>
+            <Users size={24} />
           </div>
           <div>
             <div className="stat-val">{counts.faculty}</div>
@@ -129,8 +139,8 @@ export const AdminDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
-            <Calendar size={26} />
+          <div className="stat-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+            <Calendar size={24} />
           </div>
           <div>
             <div className="stat-val">{counts.events}</div>
@@ -139,8 +149,8 @@ export const AdminDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#fffbeb', color: '#d97706' }}>
-            <ClipboardList size={26} />
+          <div className="stat-icon" style={{ background: '#FFFBEB', color: '#D97706' }}>
+            <ClipboardList size={24} />
           </div>
           <div>
             <div className="stat-val">{counts.applications}</div>
@@ -149,8 +159,8 @@ export const AdminDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#f1f5f9', color: '#0f172a' }}>
-            <Building2 size={26} />
+          <div className="stat-icon" style={{ background: '#F1F5F9', color: 'var(--color-text)' }}>
+            <Building2 size={24} />
           </div>
           <div>
             <div className="stat-val">{counts.institutes}</div>
@@ -159,8 +169,8 @@ export const AdminDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#f8fafc', color: '#475569' }}>
-            <Building size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-bg)', color: 'var(--color-text-muted)' }}>
+            <Building size={24} />
           </div>
           <div>
             <div className="stat-val">{counts.departments}</div>
@@ -171,26 +181,26 @@ export const AdminDashboardPage = () => {
 
       {/* Quick Access Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
-        <Link to="/admin/students" className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Link to="/admin/students" className="card card-interactive" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 'var(--radius-md)' }}>
           <div>
-            <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Students Directory</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>Inspect student records, mobile numbers, active status</p>
+            <h4 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-text)' }}>Students Directory</h4>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Inspect student records, mobile numbers, active status</p>
           </div>
-          <ArrowRight size={20} color="#2563eb" />
+          <ArrowRight size={20} color="#123E6A" />
         </Link>
 
-        <Link to="/admin/faculty" className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Link to="/admin/faculty" className="card card-interactive" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 'var(--radius-md)' }}>
           <div>
-            <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Faculty Directory</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>Manage faculty coordinators and department allocations</p>
+            <h4 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-text)' }}>Faculty Directory</h4>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Manage faculty coordinators and department allocations</p>
           </div>
-          <ArrowRight size={20} color="#7c3aed" />
+          <ArrowRight size={20} color="#F47920" />
         </Link>
 
-        <Link to="/admin/applications" className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Link to="/admin/applications" className="card card-interactive" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 'var(--radius-md)' }}>
           <div>
-            <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Master Applications</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>View all volunteer and coordinator applications across events</p>
+            <h4 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-text)' }}>Master Applications</h4>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>View all volunteer and coordinator applications across events</p>
           </div>
           <ArrowRight size={20} color="#059669" />
         </Link>

@@ -53,7 +53,7 @@ const TEAM_GROUPS = [
       {
         name: 'Jayrajsinh Barad',
         initials: 'JB',
-        role: 'Backend Developer',
+        role: 'Full Stack Developer',
         id: '24CE006'
       }
     ]

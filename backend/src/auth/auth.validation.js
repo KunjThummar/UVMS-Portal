@@ -8,6 +8,16 @@ const UNIVERSITY_FACULTY_EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@charusat\.ac\.in$/;
 
 const MOBILE_NUMBER_REGEX = /^[0-9]{10}$/;
 
+const STRONG_PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+const passwordRule = Joi.string()
+    .pattern(STRONG_PASSWORD_REGEX)
+    .required()
+    .messages({
+        "string.pattern.base":
+            "Password must be at least 8 characters and include at least 1 uppercase letter, 1 number, and 1 special character.",
+    });
+
 const studentRegisterSchema = Joi.object({
     fullName: Joi.string().trim().required(),
 
@@ -32,7 +42,7 @@ const studentRegisterSchema = Joi.object({
                 "Mobile number must be a valid 10-digit number.",
         }),
 
-    password: Joi.string().min(6).required(),
+    password: passwordRule,
 
     instituteId: objectId.required(),
 
@@ -65,7 +75,7 @@ const facultyRegisterSchema = Joi.object({
                 "Mobile number must be a valid 10-digit number.",
         }),
 
-    password: Joi.string().min(6).required(),
+    password: passwordRule,
 
     instituteId: objectId.required(),
 

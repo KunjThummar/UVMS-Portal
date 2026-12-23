@@ -14,9 +14,7 @@ import {
   History,
   ArrowRight,
   Sparkles,
-  Phone,
-  Mail,
-  GraduationCap
+  Phone
 } from 'lucide-react';
 import { formatDate } from '../../utils/dateUtils';
 
@@ -41,7 +39,7 @@ export const StudentDashboardPage = () => {
         setProfile(profileRes.data || null);
         setApplications(appsRes.data || []);
         setEligibleEventsCount(eventsRes.data ? eventsRes.data.length : 0);
-      } catch (err) {
+      } catch {
         showError('Failed to load dashboard data');
       } finally {
         setIsLoading(false);
@@ -59,15 +57,15 @@ export const StudentDashboardPage = () => {
   const pendingCount = applications.filter((a) => a.status === 'Pending').length;
 
   return (
-    <div>
+    <div className="fade-in-up">
       {/* Welcome Banner */}
       <div style={{
-        background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
-        borderRadius: '16px',
+        background: 'linear-gradient(135deg, #123E6A 0%, #1E548A 100%)',
+        borderRadius: 'var(--radius-lg)',
         padding: '28px 32px',
         color: '#ffffff',
         marginBottom: '28px',
-        boxShadow: '0 4px 20px rgba(37, 99, 235, 0.15)',
+        boxShadow: 'var(--shadow-lg)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -75,14 +73,17 @@ export const StudentDashboardPage = () => {
         gap: '20px'
       }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.2)', padding: '4px 12px', borderRadius: '9999px', fontSize: '12px', fontWeight: 600, marginBottom: '12px' }}>
-            <Sparkles size={14} color="#fde047" />
-            <span>CHARUSAT Volunteer Hub</span>
-          </div>
-          <h1 style={{ fontSize: '26px', fontWeight: 800, marginBottom: '6px', letterSpacing: '-0.02em' }}>
+          <h1 style={{
+            fontFamily: 'var(--font-heading)',
+            fontSize: '26px',
+            fontWeight: 700,
+            color: '#ffffff',
+            marginBottom: '8px',
+            letterSpacing: '-0.02em'
+          }}>
             Welcome, {profile?.fullName || user?.fullName}!
           </h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', fontSize: '13px', color: '#dbeafe' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '13px', color: '#E2E8F0' }}>
             <span><strong>ID:</strong> {profile?.studentId || user?.studentId}</span>
             <span>•</span>
             <span>{profile?.instituteId?.code || '—'} • {profile?.departmentId?.name || '—'}</span>
@@ -96,8 +97,9 @@ export const StudentDashboardPage = () => {
         </div>
 
         <div style={{ display: 'flex', gap: '10px' }}>
-          <Link to="/student/events" className="btn" style={{ background: '#ffffff', color: '#1e3a8a', fontWeight: 600 }}>
-            Browse Open Events
+          <Link to="/student/events" className="btn btn-accent">
+            <span>Browse Open Events</span>
+            <ArrowRight size={16} />
           </Link>
         </div>
       </div>
@@ -105,8 +107,8 @@ export const StudentDashboardPage = () => {
       {/* KPI Stats Grid */}
       <div className="stats-grid">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#eff6ff', color: '#2563eb' }}>
-            <Calendar size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-primary-light)', color: 'var(--color-primary)' }}>
+            <Calendar size={24} />
           </div>
           <div>
             <div className="stat-val">{eligibleEventsCount}</div>
@@ -115,8 +117,8 @@ export const StudentDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#f5f3ff', color: '#7c3aed' }}>
-            <ClipboardList size={26} />
+          <div className="stat-icon" style={{ background: 'var(--color-accent-light)', color: 'var(--color-accent)' }}>
+            <ClipboardList size={24} />
           </div>
           <div>
             <div className="stat-val">{applications.length}</div>
@@ -125,8 +127,8 @@ export const StudentDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#fffbeb', color: '#d97706' }}>
-            <Clock size={26} />
+          <div className="stat-icon" style={{ background: '#FFFBEB', color: '#D97706' }}>
+            <Clock size={24} />
           </div>
           <div>
             <div className="stat-val">{pendingCount}</div>
@@ -135,8 +137,8 @@ export const StudentDashboardPage = () => {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
-            <CheckCircle2 size={26} />
+          <div className="stat-icon" style={{ background: '#ECFDF5', color: '#059669' }}>
+            <CheckCircle2 size={24} />
           </div>
           <div>
             <div className="stat-val">{profile?.totalParticipations ?? approvedCount}</div>
@@ -147,20 +149,20 @@ export const StudentDashboardPage = () => {
 
       {/* Quick Navigation Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '28px' }}>
-        <Link to="/student/events" className="card" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Link to="/student/events" className="card card-interactive" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 'var(--radius-md)' }}>
           <div>
-            <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Explore Opportunities</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>Find events and apply for Coordinator or Volunteer positions</p>
+            <h4 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-text)' }}>Explore Opportunities</h4>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Find events and apply for Coordinator or Volunteer positions</p>
           </div>
-          <ArrowRight size={20} color="#2563eb" />
+          <ArrowRight size={20} color="#123E6A" />
         </Link>
 
-        <Link to="/student/history" className="card" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Link to="/student/history" className="card card-interactive" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderRadius: 'var(--radius-md)' }}>
           <div>
-            <h4 style={{ fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Participation History</h4>
-            <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px' }}>Review your role breakdown and past volunteer record</p>
+            <h4 style={{ fontSize: '16px', fontWeight: 600, color: 'var(--color-text)' }}>Participation History</h4>
+            <p style={{ fontSize: '13px', color: 'var(--color-text-muted)', marginTop: '4px' }}>Review your role breakdown and past volunteer record</p>
           </div>
-          <History size={20} color="#7c3aed" />
+          <History size={20} color="#F47920" />
         </Link>
       </div>
 
@@ -168,15 +170,15 @@ export const StudentDashboardPage = () => {
       <div className="card">
         <div className="card-header">
           <h3 className="card-title">My Recent Applications</h3>
-          <Link to="/student/applications" style={{ fontSize: '13px', color: '#2563eb', fontWeight: 600 }}>
+          <Link to="/student/applications" style={{ fontSize: '13px', color: 'var(--color-primary)', fontWeight: 600 }}>
             View All ({applications.length}) →
           </Link>
         </div>
 
         {applications.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '36px 16px', color: '#64748b', fontSize: '14px' }}>
+          <div style={{ textAlign: 'center', padding: '36px 16px', color: 'var(--color-text-muted)', fontSize: '14px' }}>
             You have not applied to any events yet.
-            <div style={{ marginTop: '12px' }}>
+            <div style={{ marginTop: '14px' }}>
               <Link to="/student/events" className="btn btn-primary btn-sm">
                 Browse Opportunities Now
               </Link>
@@ -197,7 +199,7 @@ export const StudentDashboardPage = () => {
               <tbody>
                 {applications.slice(0, 5).map((app) => (
                   <tr key={app._id}>
-                    <td style={{ fontWeight: 600, color: '#0f172a' }}>
+                    <td style={{ fontWeight: 500, color: 'var(--color-text)' }}>
                       {app.eventId?.title || 'Unknown Event'}
                     </td>
                     <td>
@@ -206,7 +208,7 @@ export const StudentDashboardPage = () => {
                     <td>
                       <RoleBadge role={app.appliedRole} />
                     </td>
-                    <td style={{ color: '#64748b' }}>
+                    <td style={{ color: 'var(--color-text-muted)' }}>
                       {formatDate(app.appliedAt)}
                     </td>
                     <td>

@@ -16,7 +16,7 @@ import {
   Image
 } from 'lucide-react';
 
-export const Sidebar = ({ isCollapsed }) => {
+export const Sidebar = ({ isCollapsed, onCloseMobile }) => {
   const { role } = useAuth();
   const normalizedRole = role ? role.toLowerCase() : '';
 
@@ -59,51 +59,59 @@ export const Sidebar = ({ isCollapsed }) => {
 
   const navLinks = getNavLinks();
 
+  const handleLinkClick = () => {
+    if (typeof window !== 'undefined' && window.innerWidth <= 768 && onCloseMobile) {
+      onCloseMobile();
+    }
+  };
+
   return (
-    <aside style={{
-      width: isCollapsed ? '76px' : '240px',
-      background: '#ffffff',
-      borderRight: '1px solid #e2e8f0',
-      transition: 'width 0.25s ease',
-      display: 'flex',
-      flexDirection: 'column',
-      padding: '20px 12px',
-      gap: '6px',
-      flexShrink: 0
-    }}>
-      {navLinks.map((item) => {
-        const Icon = item.icon;
-        return (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end={item.to.endsWith('/dashboard') || item.to === '/admin/dashboard'}
-            style={({ isActive }) => ({
-              display: 'flex',
-              alignItems: 'center',
-              gap: '14px',
-              padding: isCollapsed ? '12px 0' : '11px 16px',
-              justifyContent: isCollapsed ? 'center' : 'flex-start',
-              borderRadius: '8px',
-              color: isActive ? '#2563eb' : '#475569',
-              background: isActive ? '#eff6ff' : 'transparent',
-              fontWeight: isActive ? 600 : 500,
-              fontSize: '14px',
-              textDecoration: 'none',
-              transition: 'background 0.2s ease, color 0.2s ease'
-            })}
-            title={item.label}
-          >
-            <Icon size={20} style={{ flexShrink: 0 }} />
-            {!isCollapsed && (
-              <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {item.label}
-              </span>
-            )}
-          </NavLink>
-        );
-      })}
-    </aside>
+    <>
+      {!isCollapsed && (
+        <div
+          className="uvms-sidebar-backdrop"
+          onClick={onCloseMobile}
+          aria-hidden="true"
+        />
+      )}
+      <aside className={`uvms-sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+        {navLinks.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              onClick={handleLinkClick}
+              end={item.to.endsWith('/dashboard') || item.to === '/admin/dashboard'}
+              style={({ isActive }) => ({
+                display: 'flex',
+                alignItems: 'center',
+                gap: '14px',
+                padding: isCollapsed ? '12px 0' : '11px 16px',
+                justifyContent: isCollapsed ? 'center' : 'flex-start',
+                borderRadius: 'var(--radius-btn)',
+                color: isActive ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                background: isActive ? 'var(--color-primary-light)' : 'transparent',
+                fontFamily: 'var(--font-body)',
+                fontWeight: isActive ? 600 : 500,
+                fontSize: '14px',
+                textDecoration: 'none',
+                borderLeft: isActive && !isCollapsed ? '3px solid var(--color-accent)' : '3px solid transparent',
+                transition: 'background var(--transition-fast), color var(--transition-fast)'
+              })}
+              title={item.label}
+            >
+              <Icon size={20} style={{ flexShrink: 0 }} />
+              {!isCollapsed && (
+                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {item.label}
+                </span>
+              )}
+            </NavLink>
+          );
+        })}
+      </aside>
+    </>
   );
 };
 

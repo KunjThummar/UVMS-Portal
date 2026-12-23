@@ -71,81 +71,55 @@ export const LoginPage = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', background: '#f8fafc' }}>
-      {/* Left Pane - Campus Background */}
+    <div
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '40px 24px',
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.42)), url(${campusImg})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      {/* Centered Login Card */}
       <div
-        style={{
-          flex: '1',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          padding: '48px',
-          position: 'relative',
-          backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.88) 100%), url(${campusImg})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          color: '#ffffff',
-        }}
-        className="auth-campus-pane"
-      >
-        <Link
-          to="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            color: '#e2e8f0',
-            textDecoration: 'none',
-            fontSize: '14px',
-            fontWeight: 500,
-          }}
-        >
-          <ArrowLeft size={16} /> Back to University Home
-        </Link>
-
-        <div style={{ maxWidth: '460px' }}>
-          <h2
-            style={{
-              fontSize: '32px',
-              fontWeight: 800,
-              letterSpacing: '-0.02em',
-              lineHeight: 1.2,
-              marginBottom: '14px',
-            }}
-          >
-            Serve, Lead, and Inspire at CHARUSAT
-          </h2>
-          <p style={{ fontSize: '15px', color: '#cbd5e1', lineHeight: 1.6 }}>
-            Sign in with your official CHARUSAT email. Your portal role (Student, Faculty, or Admin) is automatically matched from your email domain.
-          </p>
-        </div>
-
-        <div style={{ fontSize: '12px', color: '#94a3b8' }}>
-          CHARUSAT • Charotar University of Science and Technology
-        </div>
-      </div>
-
-      {/* Right Pane - Login Form */}
-      <div
+        className="fade-in-up"
         style={{
           width: '100%',
-          maxWidth: '520px',
+          maxWidth: '480px',
           background: '#ffffff',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          padding: '48px 40px',
-          boxShadow: '-4px 0 20px rgba(0, 0, 0, 0.05)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '36px 36px',
+          boxShadow: 'var(--shadow-xl)',
         }}
       >
-        <div style={{ marginBottom: '28px' }}>
-          <img
-            src={logoImg}
-            alt="CHARUSAT"
-            style={{ height: '48px', objectFit: 'contain', marginBottom: '20px' }}
-          />
-          <h2 style={{ fontSize: '24px', fontWeight: 800, color: '#0f172a' }}>Portal Login</h2>
-          <p style={{ fontSize: '14px', color: '#64748b', marginTop: '4px' }}>
+        <div style={{ marginBottom: '20px' }}>
+          <Link
+            to="/"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              color: 'var(--color-text-muted)',
+              textDecoration: 'none',
+              fontSize: '13px',
+              fontWeight: 500,
+              marginBottom: '20px',
+            }}
+          >
+            <ArrowLeft size={15} /> Back to University Home
+          </Link>
+          <div style={{ display: 'block' }}>
+            <img
+              src={logoImg}
+              alt="CHARUSAT"
+              style={{ height: '44px', objectFit: 'contain', marginBottom: '16px' }}
+            />
+          </div>
+          <h2 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--color-text)' }}>Portal Login</h2>
+          <p style={{ fontSize: '14px', color: 'var(--color-text-muted)', marginTop: '4px' }}>
             Enter your official CHARUSAT credentials to continue.
           </p>
         </div>

@@ -12,7 +12,6 @@ const volunteerApplicationSchema = new Schema({
     ref: 'Student',
     required: true
   },
-
   // snapshot fields captured at time of application (per SRS Section 7)
   fullName: {
     type: String,
@@ -50,6 +49,11 @@ const volunteerApplicationSchema = new Schema({
     type: String,
     enum: ['Pending', 'Approved', 'Rejected'],
     default: 'Pending'
+  },
+
+  wasPresent : {
+    type : Boolean,
+    default : false
   },
 
   decisionBy: {

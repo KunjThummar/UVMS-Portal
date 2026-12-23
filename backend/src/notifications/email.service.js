@@ -1,5 +1,6 @@
 const { google } = require("googleapis");
 const Student = require("../models/student.model");
+const VolunteerApplication = require("../models/volunteerapplication.model");
 const ApiError = require("../utils/ApiError");
 const { formatDate, formatDateTime } = require("../utils/dateFormatter");
 
@@ -577,8 +578,168 @@ async function sendResetPasswordMail(toEmail, token) {
   });
 }
 
+// ==========================================
+// NOTIFY PRESENT VOLUNTEERS (APPRECIATION)
+// ==========================================
+async function notifyPresentVolunteers(event) {
+  if (!event || !event._id) {
+    throw new ApiError(400, "Event data is required.");
+  }
+
+  const presentApplications = await VolunteerApplication.find({
+    eventId: event._id,
+    status: "Approved",
+    wasPresent: true,
+  }).populate("studentId", "fullName email");
+
+  if (!presentApplications.length) {
+    return 0;
+  }
+
+  const formattedStartDate = formatDate(event.eventDate);
+  const formattedEndDate = event.eventEndDate ? formatDate(event.eventEndDate) : formattedStartDate;
+  const dateDisplay =
+    formattedStartDate === formattedEndDate
+      ? formattedStartDate
+      : `${formattedStartDate} - ${formattedEndDate}`;
+
+  const emailPromises = presentApplications
+    .map((app) => {
+      const recipientEmail = app.email || app.studentId?.email;
+      const studentName = app.fullName || app.studentId?.fullName || "Volunteer";
+      const roleServed = app.appliedRole || "Volunteer";
+
+      if (!recipientEmail) return null;
+
+      const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appreciation for Volunteering</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f4f7fb; font-family: Arial, Helvetica, sans-serif; color: #1f2937;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f7fb; padding: 30px 15px;">
+    <tr>
+      <td align="center">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 650px; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+          <!-- Header -->
+          <tr>
+            <td style="background-color: #123e6a; padding: 24px 30px; text-align: center;">
+              <img
+                src="https://admission.charusat.ac.in/View%20Assets/MainPage/assets/charusat%20images/logo.png"
+                alt="CHARUSAT Logo"
+                style="width: 180px; max-width: 100%; height: auto; display: block; margin: 0 auto 15px auto;"
+              />
+              <div style="color: #ffffff; font-size: 22px; font-weight: bold;">
+                University Volunteer Management System
+              </div>
+              <div style="color: #dbeafe; font-size: 13px; margin-top: 6px;">
+                Letter of Appreciation
+              </div>
+            </td>
+          </tr>
+
+          <!-- Main Content -->
+          <tr>
+            <td style="padding: 30px;">
+              <h2 style="margin: 0 0 12px 0; color: #123e6a; font-size: 22px;">
+                Thank You, ${studentName}!
+              </h2>
+
+              <p style="margin: 0 0 16px 0; color: #374151; font-size: 15px; line-height: 1.6;">
+                On behalf of <strong>${event.organizer || "University Volunteer Management System"}</strong>,
+                we sincerely appreciate your active participation and dedicated service as a
+                <strong>${roleServed}</strong> during <strong>${event.title}</strong>.
+              </p>
+
+              <p style="margin: 0 0 24px 0; color: #4b5563; font-size: 14px; line-height: 1.6;">
+                Your enthusiasm, teamwork, and commitment played an important role in making this event a grand success.
+              </p>
+
+              <!-- Event Summary -->
+              <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+                <tr>
+                  <td colspan="2" style="background-color: #f8fafc; padding: 12px 16px; color: #123e6a; font-size: 15px; font-weight: bold;">
+                    Participation Summary
+                  </td>
+                </tr>
+                <tr>
+                  <td width="38%" style="padding: 10px 16px; color: #6b7280; font-size: 14px; border-top: 1px solid #e5e7eb;">Event</td>
+                  <td style="padding: 10px 16px; color: #1f2937; font-size: 14px; font-weight: 600; border-top: 1px solid #e5e7eb;">${event.title}</td>
+                </tr>
+                <tr>
+                  <td width="38%" style="padding: 10px 16px; color: #6b7280; font-size: 14px; border-top: 1px solid #e5e7eb;">Role Served</td>
+                  <td style="padding: 10px 16px; color: #1f2937; font-size: 14px; font-weight: 600; border-top: 1px solid #e5e7eb;">${roleServed}</td>
+                </tr>
+                <tr>
+                  <td width="38%" style="padding: 10px 16px; color: #6b7280; font-size: 14px; border-top: 1px solid #e5e7eb;">Date</td>
+                  <td style="padding: 10px 16px; color: #1f2937; font-size: 14px; font-weight: 600; border-top: 1px solid #e5e7eb;">${dateDisplay}</td>
+                </tr>
+                <tr>
+                  <td width="38%" style="padding: 10px 16px; color: #6b7280; font-size: 14px; border-top: 1px solid #e5e7eb;">Organizer</td>
+                  <td style="padding: 10px 16px; color: #1f2937; font-size: 14px; font-weight: 600; border-top: 1px solid #e5e7eb;">${event.organizer || "-"}${event.subOrganizer ? ` (${event.subOrganizer})` : ""}</td>
+                </tr>
+                <tr>
+                  <td width="38%" style="padding: 10px 16px; color: #6b7280; font-size: 14px; border-top: 1px solid #e5e7eb;">Academic Year</td>
+                  <td style="padding: 10px 16px; color: #1f2937; font-size: 14px; font-weight: 600; border-top: 1px solid #e5e7eb;">${event.academicYear || "-"}</td>
+                </tr>
+              </table>
+
+              <p style="margin: 24px 0 0 0; color: #374151; font-size: 14px; line-height: 1.6;">
+                We look forward to your continued involvement in upcoming university initiatives.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #f8fafc; border-top: 1px solid #e5e7eb; padding: 20px 30px; text-align: center;">
+              <p style="margin: 0 0 6px 0; color: #123e6a; font-size: 14px; font-weight: bold;">
+                University Volunteer Management System
+              </p>
+              <p style="margin: 0; color: #9ca3af; font-size: 12px; line-height: 1.5;">
+                This is an automated email. Please do not reply directly to this message.
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+      `;
+
+      return sendMail({
+        to: recipientEmail,
+        subject: `Appreciation for Volunteering: ${event.title || "Volunteer Event"}`,
+        html,
+      });
+    })
+    .filter(Boolean);
+
+  if (!emailPromises.length) {
+    throw new ApiError(400, "No valid email addresses found for present volunteers.");
+  }
+
+  const results = await Promise.allSettled(emailPromises);
+  const sentCount = results.filter((r) => r.status === "fulfilled" && r.value).length;
+  const rejected = results.filter((r) => r.status === "rejected");
+
+  if (sentCount === 0 && rejected.length > 0) {
+    const firstError = rejected[0].reason;
+    const errorMessage = firstError?.message || "Failed to send emails via Gmail API.";
+    throw new ApiError(firstError?.statusCode || 500, `Failed to send appreciation email: ${errorMessage}`);
+  }
+
+  return sentCount;
+}
+
 module.exports = {
   sendMail,
   notifyEligibleStudents,
+  notifyPresentVolunteers,
   sendResetPasswordMail,
 };

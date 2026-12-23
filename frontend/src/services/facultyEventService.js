@@ -60,6 +60,21 @@ export const facultyEventService = {
     return res.data;
   },
 
+  markPresent: async (applicationId) => {
+    const res = await axiosInstance.patch(`/faculty/applications/${applicationId}/mark-present`);
+    return res.data;
+  },
+
+  undoPresent: async (applicationId) => {
+    const res = await axiosInstance.patch(`/faculty/applications/${applicationId}/undo-present`);
+    return res.data;
+  },
+
+  notifyPresentStudents: async (eventId) => {
+    const res = await axiosInstance.post(`/faculty/events/${eventId}/notify-present`);
+    return res.data;
+  },
+
   getStudentHistory: async (studentId) => {
     const res = await axiosInstance.get(`/applications/student/${studentId}/history`);
     return res.data;

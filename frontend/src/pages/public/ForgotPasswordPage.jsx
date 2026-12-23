@@ -37,7 +37,7 @@ export const ForgotPasswordPage = () => {
         justifyContent: 'space-between',
         padding: '48px',
         position: 'relative',
-        backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 58, 138, 0.88) 100%), url(${campusImg})`,
+        backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.42)), url(${campusImg})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         color: '#ffffff'

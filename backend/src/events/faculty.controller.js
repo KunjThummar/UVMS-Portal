@@ -1,6 +1,6 @@
 const eventService = require('../events/event.service');
 const applicationService = require('../applications/application.service');
-const { notifyEligibleStudents } = require('../notifications/email.service');
+const { notifyEligibleStudents, notifyPresentVolunteers } = require('../notifications/email.service');
 const { validateCreateEvent, validateUpdateEvent } = require('../events/event.validation');
 const ApiError = require('../utils/ApiError');
 
@@ -108,6 +108,28 @@ async function approveApplication(req, res) {
   }
 }
 
+async function markPresent(req, res) {
+  try {
+    const appId = req.params.id || req.params.applicationId;
+    const application = await applicationService.markPresent(appId, req.user.id);
+    return res.status(200).json({ success: true, data: application });
+  } catch (error) {
+    const statusCode = error.statusCode || 500;
+    return res.status(statusCode).json({ success: false, message: error.message });
+  }
+}
+
+async function undoPresent(req, res) {
+  try {
+    const appId = req.params.id || req.params.applicationId;
+    const application = await applicationService.unmarkPresent(appId, req.user.id);
+    return res.status(200).json({ success: true, data: application });
+  } catch (error) {
+    const statusCode = error.statusCode || 500;
+    return res.status(statusCode).json({ success: false, message: error.message });
+  }
+}
+
 async function rejectApplication(req, res) {
   try {
     const appId = req.params.id || req.params.applicationId;
@@ -141,13 +163,50 @@ async function notifyStudents(req, res) {
   }
 }
 
+async function notifyPresentStudents(req, res) {
+  try {
+    const event = await eventService.getEventById(req.params.id);
+
+    const creatorId = (event.createdBy?._id || event.createdBy).toString();
+    if (creatorId !== req.user.id.toString()) {
+      throw new ApiError(403, 'You are not authorized to notify students for this event');
+    }
+
+    if (new Date() <= new Date(event.applicationDeadline)) {
+      throw new ApiError(400, 'Cannot send appreciation mail before the application deadline has passed.');
+    }
+
+    if (event.status !== 'Completed') {
+      throw new ApiError(400, 'You cannot send appreciation mail before the event is completed.');
+    }
+
+    const sentCount = await notifyPresentVolunteers(event);
+
+    if (sentCount === 0) {
+      throw new ApiError(400, 'No approved volunteers are marked present for this event.');
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Appreciation email sent to ${sentCount} present volunteer(s).`,
+      data: { sentCount }
+    });
+  } catch (error) {
+    const statusCode = error.statusCode || 500;
+    return res.status(statusCode).json({ success: false, message: error.message });
+  }
+}
+
 module.exports = {
   getAllEvents,
   getEventById,
+  undoPresent,
   createEvent,
   updateEvent,
   reopenEvent,
   archiveEvent,
+  markPresent,
+  notifyPresentStudents,
   getApplicationsForEvent,
   approveApplication,
   rejectApplication,

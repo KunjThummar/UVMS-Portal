@@ -5,6 +5,7 @@ import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/common/StatusBadge';
 import RoleBadge from '../../components/common/RoleBadge';
 import PastHistoryModal from '../../components/applications/PastHistoryModal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Loader from '../../components/common/Loader';
 import {
   ArrowLeft,
@@ -17,7 +18,9 @@ import {
   Phone,
   Mail,
   Search,
-  History
+  History,
+  Send,
+  RotateCcw
 } from 'lucide-react';
 import { formatDate } from '../../utils/dateUtils';
 
@@ -37,6 +40,8 @@ export const FacultyApplicationsPage = () => {
 
   // Action states
   const [actionInProgressId, setActionInProgressId] = useState(null);
+  const [isConfirmAppreciationOpen, setIsConfirmAppreciationOpen] = useState(false);
+  const [isSendingAppreciation, setIsSendingAppreciation] = useState(false);
 
   const fetchEventAndApplications = async () => {
     try {
@@ -88,6 +93,48 @@ export const FacultyApplicationsPage = () => {
     }
   };
 
+  const handleMarkPresent = async (appId, studentName) => {
+    setActionInProgressId(appId);
+    try {
+      await facultyEventService.markPresent(appId);
+      showSuccess(`${studentName} marked as present.`);
+      fetchEventAndApplications();
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Failed to mark present';
+      showError(msg);
+    } finally {
+      setActionInProgressId(null);
+    }
+  };
+
+  const handleUndoPresent = async (appId, studentName) => {
+    setActionInProgressId(appId);
+    try {
+      await facultyEventService.undoPresent(appId);
+      showSuccess(`Attendance unmarked for ${studentName}.`);
+      fetchEventAndApplications();
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Failed to undo attendance';
+      showError(msg);
+    } finally {
+      setActionInProgressId(null);
+    }
+  };
+
+  const handleSendAppreciation = async () => {
+    setIsSendingAppreciation(true);
+    try {
+      const res = await facultyEventService.notifyPresentStudents(id);
+      showSuccess(res.message || 'Appreciation emails sent successfully!');
+      setIsConfirmAppreciationOpen(false);
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Failed to send appreciation emails';
+      showError(msg);
+    } finally {
+      setIsSendingAppreciation(false);
+    }
+  };
+
   const handleOpenPastHistory = (student, pastParticipations) => {
     setSelectedStudentForHistory(student);
     setSelectedPastHistoryList(pastParticipations || []);
@@ -105,6 +152,17 @@ export const FacultyApplicationsPage = () => {
 
   const pendingCount = applications.filter((a) => a.status === 'Pending').length;
   const approvedCount = applications.filter((a) => a.status === 'Approved').length;
+  const presentCount = applications.filter((a) => a.status === 'Approved' && a.wasPresent).length;
+  const isDeadlinePassed = event?.applicationDeadline ? new Date() > new Date(event.applicationDeadline) : false;
+  const isEventCompleted = event?.status === 'Completed';
+  const canSendAppreciation = isDeadlinePassed && isEventCompleted && presentCount > 0;
+  const appreciationDisabledReason = !isDeadlinePassed
+    ? 'Available after the application deadline has passed'
+    : !isEventCompleted
+      ? 'Available after the event is marked Completed'
+      : presentCount === 0
+        ? 'Mark at least one approved volunteer as present first'
+        : 'Send appreciation email to all present volunteers';
 
   if (isLoading) {
     return <Loader message="Loading applicants and review history..." />;
@@ -155,27 +213,53 @@ export const FacultyApplicationsPage = () => {
             </div>
           </div>
 
-          <div style={{
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
-            borderRadius: '10px',
-            padding: '12px 18px',
-            display: 'flex',
-            gap: '24px',
-            textAlign: 'center'
-          }}>
-            <div>
-              <div style={{ fontSize: '20px', fontWeight: 800, color: '#2563eb' }}>
-                {event?.approvedCount || approvedCount} / {event?.volunteerCapacity}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '12px' }}>
+            <div style={{
+              background: '#f8fafc',
+              border: '1px solid #e2e8f0',
+              borderRadius: '10px',
+              padding: '12px 18px',
+              display: 'flex',
+              gap: '24px',
+              textAlign: 'center'
+            }}>
+              <div>
+                <div style={{ fontSize: '20px', fontWeight: 800, color: '#2563eb' }}>
+                  {event?.approvedCount || approvedCount} / {event?.volunteerCapacity}
+                </div>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Capacity Filled</div>
               </div>
-              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Capacity Filled</div>
-            </div>
-            <div style={{ borderLeft: '1px solid #e2e8f0', paddingLeft: '24px' }}>
-              <div style={{ fontSize: '20px', fontWeight: 800, color: '#d97706' }}>
-                {pendingCount}
+              <div style={{ borderLeft: '1px solid #e2e8f0', paddingLeft: '24px' }}>
+                <div style={{ fontSize: '20px', fontWeight: 800, color: '#d97706' }}>
+                  {pendingCount}
+                </div>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Awaiting Review</div>
               </div>
-              <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Awaiting Review</div>
+              <div style={{ borderLeft: '1px solid #e2e8f0', paddingLeft: '24px' }}>
+                <div style={{ fontSize: '20px', fontWeight: 800, color: '#059669' }}>
+                  {presentCount} / {approvedCount}
+                </div>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: 600 }}>Marked Present</div>
+              </div>
             </div>
+
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                background: canSendAppreciation ? '#7c3aed' : '#cbd5e1',
+                borderColor: canSendAppreciation ? '#7c3aed' : '#cbd5e1',
+                cursor: canSendAppreciation ? 'pointer' : 'not-allowed'
+              }}
+              onClick={() => setIsConfirmAppreciationOpen(true)}
+              disabled={!canSendAppreciation || isSendingAppreciation}
+              title={appreciationDisabledReason}
+            >
+              <Send size={14} /> Send Appreciation Mail ({presentCount})
+            </button>
           </div>
         </div>
       </div>
@@ -354,6 +438,48 @@ export const FacultyApplicationsPage = () => {
                             <XCircle size={13} /> Reject
                           </button>
                         </div>
+                      ) : app.status === 'Approved' ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                          {app.wasPresent ? (
+                            <>
+                              <span style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: '4px',
+                                background: '#ecfdf5',
+                                color: '#047857',
+                                border: '1px solid #a7f3d0',
+                                padding: '4px 8px',
+                                borderRadius: '6px',
+                                fontSize: '12px',
+                                fontWeight: 700
+                              }}>
+                                <Award size={13} /> Present
+                              </span>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                style={{ fontSize: '12px', padding: '4px 9px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                                onClick={() => handleUndoPresent(app._id, studentName)}
+                                disabled={isProcessing}
+                                title="Undo present status"
+                              >
+                                <RotateCcw size={12} /> Undo
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              style={{ background: '#2563eb', fontSize: '12px', padding: '5px 10px', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                              onClick={() => handleMarkPresent(app._id, studentName)}
+                              disabled={isProcessing}
+                              title="Mark volunteer as present"
+                            >
+                              <CheckCircle2 size={13} /> Mark Present
+                            </button>
+                          )}
+                        </div>
                       ) : (
                         <span style={{ fontSize: '12px', color: '#94a3b8', fontStyle: 'italic' }}>
                           Decided on {app.decisionAt ? formatDate(app.decisionAt) : 'Record'}
@@ -374,6 +500,17 @@ export const FacultyApplicationsPage = () => {
         onClose={() => setSelectedStudentForHistory(null)}
         student={selectedStudentForHistory}
         pastParticipations={selectedPastHistoryList}
+      />
+
+      {/* Confirm Appreciation Mail Dialog */}
+      <ConfirmDialog
+        isOpen={isConfirmAppreciationOpen}
+        onClose={() => setIsConfirmAppreciationOpen(false)}
+        onConfirm={handleSendAppreciation}
+        title="Send Appreciation Emails"
+        message={`Are you sure you want to send an appreciation email to ${presentCount} present volunteer(s) for "${event?.title}"?`}
+        confirmText="Send Appreciation Mail"
+        isLoading={isSendingAppreciation}
       />
     </div>
   );

@@ -382,11 +382,49 @@ const getStudentParticipationHistory = async (studentId) => {
     };
 };
 
+async function updatePresence(applicationId, facultyId, isPresent) {
+    const application = await VolunteerApplication.findById(applicationId);
+
+    if (!application) {
+        throw new ApiError(404, "Application not found.");
+    }
+
+    const event = await Event.findById(application.eventId);
+
+    if (!event) {
+        throw new ApiError(404, "Event not found.");
+    }
+
+    const creatorId = (event.createdBy?._id || event.createdBy).toString();
+    if (creatorId !== facultyId.toString()) {
+        throw new ApiError(403, "You are not authorized to update attendance for this application.");
+    }
+
+    if (application.status !== "Approved") {
+        throw new ApiError(400, "Only approved applicants can be marked present.");
+    }
+
+    application.wasPresent = isPresent;
+    await application.save();
+
+    return application;
+}
+
+async function markPresent(applicationId, facultyId) {
+    return updatePresence(applicationId, facultyId, true);
+}
+
+async function unmarkPresent(applicationId, facultyId) {
+    return updatePresence(applicationId, facultyId, false);
+}
+
 module.exports = {
     applyToEvent,
+    unmarkPresent,
     approveApplication,
     rejectApplication,
     getByStudent,
+    markPresent,
     getByEvent,
     getAll,
     getStudentParticipationHistory
