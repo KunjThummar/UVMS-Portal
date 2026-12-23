@@ -4,6 +4,8 @@ const jwt = require("jsonwebtoken");
 const Student = require("../models/student.model");
 const Faculty = require("../models/faculty.model");
 const Administrator = require("../models/admin.model");
+const Institute = require("../models/institute.model");
+const Department = require("../models/department.model");
 
 const ApiError = require("../utils/ApiError");
 const { generateToken, generateResetPasswordToken } = require("../utils/generateToken");
