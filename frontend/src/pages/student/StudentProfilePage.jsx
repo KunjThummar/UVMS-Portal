@@ -35,7 +35,7 @@ export const StudentProfilePage = () => {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">My Student Profile</h1>
+          <h1 className="page-title">Student Profile</h1>
           <p className="page-subtitle">Your registered university academic details and contact information.</p>
         </div>
       </div>

@@ -51,6 +51,9 @@ async function deleteStudent(req, res) {
 }
 
 async function toggleStudentStatus(req, res) {
+    if (typeof req.body.isActive !== "boolean") {
+        return res.status(400).json({ success: false, message: "isActive must be a boolean." });
+    }
     try {
         const student = await studentService.toggleStatus(req.params.id, req.body.isActive);
         return res.status(200).json({ success: true, message: "Student status updated.", data: student });

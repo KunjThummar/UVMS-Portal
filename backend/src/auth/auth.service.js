@@ -95,7 +95,7 @@ const loginStudent = async (email, password) => {
     }
 
     // Generate JWT Token
-    const token = generateToken(student._id, "student");
+    const token = generateToken(student._id, "student", student.isFirstLogin);
 
     // Remove password before sending response
     const studentProfile = student.toObject();
@@ -103,6 +103,7 @@ const loginStudent = async (email, password) => {
 
     return {
         token,
+        isFirstLogin: student.isFirstLogin,
         student: studentProfile,
     };
 };
@@ -196,7 +197,7 @@ const loginFaculty = async (email, password) => {
     }
 
     // Generate JWT Token
-    const token = generateToken(faculty._id, "faculty");
+    const token = generateToken(faculty._id, "faculty", faculty.isFirstLogin);
 
     // Remove password before sending response
     const facultyProfile = faculty.toObject();
@@ -204,6 +205,7 @@ const loginFaculty = async (email, password) => {
 
     return {
         token,
+        isFirstLogin: faculty.isFirstLogin,
         faculty: facultyProfile,
     };
 };
@@ -260,6 +262,7 @@ const loginByEmail = async (email, password) => {
         return {
             token: result.token,
             role: "student",
+            isFirstLogin: result.isFirstLogin,
             user: result.student,
         };
     }
@@ -274,12 +277,13 @@ const loginByEmail = async (email, password) => {
             if (!isAdminPasswordCorrect) {
                 throw new ApiError(401, "Invalid email or password.");
             }
-            const token = generateToken(admin._id, "admin");
+            const token = generateToken(admin._id, "admin", false);
             const adminProfile = admin.toObject();
             delete adminProfile.passwordHash;
             return {
                 token,
                 role: "admin",
+                isFirstLogin: false,
                 user: adminProfile,
             };
         }
@@ -293,12 +297,13 @@ const loginByEmail = async (email, password) => {
             if (!isFacultyPasswordCorrect) {
                 throw new ApiError(401, "Invalid email or password.");
             }
-            const token = generateToken(faculty._id, "faculty");
+            const token = generateToken(faculty._id, "faculty", faculty.isFirstLogin);
             const facultyProfile = faculty.toObject();
             delete facultyProfile.passwordHash;
             return {
                 token,
                 role: "faculty",
+                isFirstLogin: faculty.isFirstLogin,
                 user: facultyProfile,
             };
         }
@@ -415,14 +420,51 @@ const resetPassword = async (token, newPassword) => {
     }
 
     user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.isFirstLogin = false;
     await user.save();
 
     return { message: "Password updated successfully." };
 };
 
+// ====================
+// FIRST LOGIN CHANGE PASSWORD
+// ====================
+const changeFirstLoginPassword = async (userId, role, newPassword) => {
+    const Model = role === "faculty" ? Faculty : role === "student" ? Student : null;
+    if (!Model) {
+        throw new ApiError(400, "Invalid user role.");
+    }
 
+    const user = await Model.findById(userId);
+    if (!user) {
+        throw new ApiError(404, "User not found.");
+    }
 
+    if (!user.isFirstLogin) {
+        throw new ApiError(403, "First-login password has already been changed.");
+    }
 
+    const isSamePassword = await bcrypt.compare(newPassword, user.passwordHash);
+    if (isSamePassword) {
+        throw new ApiError(400, "New password must be different from your temporary password.");
+    }
+
+    user.passwordHash = await bcrypt.hash(newPassword, 10);
+    user.isFirstLogin = false;
+    await user.save();
+
+    const token = generateToken(user._id, role, false);
+
+    const userProfile = user.toObject();
+    delete userProfile.passwordHash;
+
+    return {
+        token,
+        role,
+        isFirstLogin: false,
+        user: userProfile,
+    };
+};
 
 module.exports = {
     registerStudent,
@@ -434,4 +476,5 @@ module.exports = {
     getProfileByRole,
     forgotPassword,
     resetPassword,
+    changeFirstLoginPassword,
 };

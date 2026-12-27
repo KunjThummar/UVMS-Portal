@@ -16,15 +16,16 @@ export const StudentEventListPage = () => {
 
   const { showError } = useToast();
 
-  const fetchEvents = async () => {
+  const fetchEvents = async (overrides = {}) => {
     setIsLoading(true);
     try {
+      const searchVal = overrides.search !== undefined ? overrides.search : searchQuery;
       const filters = {};
       if (statusFilter && statusFilter !== 'All') filters.status = statusFilter;
       if (typeFilter && typeFilter !== 'All') filters.eventType = typeFilter;
       if (modeFilter && modeFilter !== 'All') filters.eventMode = modeFilter.toLowerCase();
       if (academicYearFilter && academicYearFilter !== 'All') filters.academicYear = academicYearFilter;
-      if (searchQuery.trim()) filters.search = searchQuery.trim();
+      if (searchVal.trim()) filters.search = searchVal.trim();
 
       const res = await studentService.getEligibleEvents(filters);
       setEvents(res.data || []);
@@ -45,11 +46,21 @@ export const StudentEventListPage = () => {
   };
 
   const handleReset = () => {
+    const filtersUnchanged =
+      statusFilter === 'Open' &&
+      typeFilter === 'All' &&
+      modeFilter === 'All' &&
+      academicYearFilter === 'All';
+
     setStatusFilter('Open');
     setTypeFilter('All');
     setModeFilter('All');
     setAcademicYearFilter('All');
     setSearchQuery('');
+
+    if (filtersUnchanged) {
+      fetchEvents({ search: '' });
+    }
   };
 
   return (

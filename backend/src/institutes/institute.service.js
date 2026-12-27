@@ -56,7 +56,7 @@ async function remove(id){
         Department.countDocuments({instituteId : id}),
         Student.countDocuments({instituteId : id}),
         Faculty.countDocuments({instituteId : id}),
-        Event.countDocuments({instituteId : id})
+        Event.countDocuments({targetInstituteIds : id})
     ]);
 
     if(departmentCount>0 || studentCount>0 || facultyCount>0 || eventcount>0){

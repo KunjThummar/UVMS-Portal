@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-const VALID_EVENT_TYPES = ['Seminar/Webinar', 'Workshop', 'NSS', 'Hackathon', 'Hackthon', 'Expert Lecture', 'other'];
+const VALID_EVENT_TYPES = ['Seminar/Webinar', 'Workshop', 'NSS', 'Hackathon', 'Expert Lecture', 'other'];
 const VALID_EVENT_MODES = ['offline', 'online'];
 const ACADEMIC_YEAR_REGEX = /^\d{4}-\d{2}$/;
 
@@ -88,8 +88,10 @@ function validateCreateEvent(data) {
   }
 
   // --- eventType ---
-  if (!eventType || !VALID_EVENT_TYPES.includes(eventType)) {
-    errors.push(`eventType is required and must be one of: ${VALID_EVENT_TYPES.filter(t => t !== 'Hackthon').join(', ')}`);
+  if (!eventType || typeof eventType !== 'string' || !eventType.trim()) {
+    errors.push('eventType is required and must be a non-empty string');
+  } else if (eventType.trim().length > 100) {
+    errors.push('eventType must be at most 100 characters');
   }
 
   // --- eventMode ---
@@ -265,8 +267,12 @@ function validateUpdateEvent(data) {
   }
 
   // --- eventType (optional) ---
-  if (eventType !== undefined && !VALID_EVENT_TYPES.includes(eventType)) {
-    errors.push(`eventType must be one of: ${VALID_EVENT_TYPES.filter(t => t !== 'Hackthon').join(', ')}`);
+  if (eventType !== undefined) {
+    if (typeof eventType !== 'string' || !eventType.trim()) {
+      errors.push('eventType must be a non-empty string');
+    } else if (eventType.trim().length > 100) {
+      errors.push('eventType must be at most 100 characters');
+    }
   }
 
   // --- eventMode (optional) ---

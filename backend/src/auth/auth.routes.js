@@ -13,6 +13,7 @@ const {
   getMe,
   forgotPassword,
   resetPassword,
+  firstLoginChangePassword,
 } = require("./auth.controller");
 
 const authenticate = require("../middleware/authenticate");
@@ -56,5 +57,6 @@ router.post("/logout", logout);
 // ===============================
 router.post("/forgot-password", forgotPassword);
 router.post("/reset-password", resetPassword);
+router.post("/first-login-change-password", authenticate, firstLoginChangePassword);
 
 module.exports = router;

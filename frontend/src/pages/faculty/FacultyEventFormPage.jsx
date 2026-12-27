@@ -8,6 +8,8 @@ import { useToast } from '../../context/ToastContext';
 import Loader from '../../components/common/Loader';
 import { ArrowLeft, Calendar, Save, Bell, Users, Building2, Building, CheckSquare, Square } from 'lucide-react';
 
+const PRESET_EVENT_TYPES = ['Workshop', 'Seminar/Webinar', 'NSS', 'Hackathon', 'Expert Lecture'];
+
 export const FacultyEventFormPage = () => {
   const { id } = useParams();
   const isEditMode = Boolean(id);
@@ -28,6 +30,7 @@ export const FacultyEventFormPage = () => {
     organizer: '',
     subOrganizer: '',
     eventType: 'Workshop',
+    customEventType: '',
     eventMode: 'offline',
     eventDay: 1,
     applicationDeadline: '',
@@ -110,18 +113,30 @@ export const FacultyEventFormPage = () => {
             targetInstIds = Array.from(inferred);
           }
 
+          const toLocalDateTimeInput = (value) => {
+            if (!value) return '';
+            const d = new Date(value);
+            if (Number.isNaN(d.getTime())) return '';
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+          };
+
+          const loadedEventType = ev.eventType || 'Workshop';
+          const isPresetType = PRESET_EVENT_TYPES.includes(loadedEventType);
+
           setFormData({
             title: ev.title || '',
             description: ev.description || '',
-            eventDate: ev.eventDate ? new Date(ev.eventDate).toISOString().slice(0, 16) : '',
-            eventEndDate: ev.eventEndDate ? new Date(ev.eventEndDate).toISOString().slice(0, 16) : (ev.eventDate ? new Date(ev.eventDate).toISOString().slice(0, 16) : ''),
+            eventDate: toLocalDateTimeInput(ev.eventDate),
+            eventEndDate: toLocalDateTimeInput(ev.eventEndDate || ev.eventDate),
             academicYear: ev.academicYear || (ev.eventDate ? calculateAcademicYear(ev.eventDate) : ''),
             organizer: ev.organizer || '',
             subOrganizer: ev.subOrganizer || '',
-            eventType: ev.eventType || 'Workshop',
+            eventType: isPresetType ? loadedEventType : 'other',
+            customEventType: isPresetType ? '' : loadedEventType,
             eventMode: ev.eventMode || 'offline',
             eventDay: ev.eventDay || 1,
-            applicationDeadline: ev.applicationDeadline ? new Date(ev.applicationDeadline).toISOString().slice(0, 16) : '',
+            applicationDeadline: toLocalDateTimeInput(ev.applicationDeadline),
             volunteerCapacity: ev.volunteerCapacity || 10,
             eventLevel: ev.eventLevel || 'University',
             targetInstituteIds: targetInstIds,
@@ -304,6 +319,15 @@ export const FacultyEventFormPage = () => {
       }
     }
 
+    const resolvedEventType = formData.eventType === 'other'
+      ? formData.customEventType.trim()
+      : formData.eventType;
+
+    if (!resolvedEventType) {
+      setErrorMsg('Please enter the custom event type.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -315,7 +339,7 @@ export const FacultyEventFormPage = () => {
         academicYear: formData.academicYear || calculateAcademicYear(formData.eventDate),
         organizer: formData.organizer.trim(),
         subOrganizer: formData.subOrganizer ? formData.subOrganizer.trim() : '',
-        eventType: formData.eventType,
+        eventType: resolvedEventType,
         eventMode: formData.eventMode,
         eventDay: calculateEventDay(formData.eventDate, formData.eventEndDate),
         applicationDeadline: deadlineObj.toISOString(),
@@ -337,7 +361,7 @@ export const FacultyEventFormPage = () => {
 
       navigate(backUrl);
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Failed to save event';
+      const msg = err.response?.data?.message || err.response?.data?.errors?.[0] || err.message || 'Failed to save event';
       setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);
@@ -423,7 +447,20 @@ export const FacultyEventFormPage = () => {
                 <option value="NSS">NSS</option>
                 <option value="Hackathon">Hackathon</option>
                 <option value="Expert Lecture">Expert Lecture</option>
+                <option value="other">Other</option>
               </select>
+              {formData.eventType === 'other' && (
+                <input
+                  type="text"
+                  name="customEventType"
+                  className="form-input"
+                  style={{ marginTop: '8px' }}
+                  placeholder="Enter custom event type"
+                  value={formData.customEventType}
+                  onChange={handleChange}
+                  required
+                />
+              )}
               <span style={{ fontSize: '11px', color: '#64748b' }}>Primary activity category</span>
             </div>
 

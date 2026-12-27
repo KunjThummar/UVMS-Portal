@@ -76,6 +76,11 @@ async function getEligibleEventsForStudent(student, filters = {}) {
     {
       eventLevel: 'Institute',
       targetInstituteIds: student.instituteId,
+      $or: [
+        { targetDepartmentIds: { $size: 0 } },
+        { targetDepartmentIds: { $exists: false } },
+        { targetDepartmentIds: student.departmentId },
+      ],
     },
     {
       eventLevel: 'Department',
@@ -188,6 +193,10 @@ async function getEventForStudent(eventId, studentId) {
 
 async function getAllEventsForFacultyOrAdmin(filters = {}) {
   const query = {};
+
+  if (filters.createdBy) {
+    query.createdBy = filters.createdBy;
+  }
 
   const level = filters.level || filters.eventLevel;
   if (level) {
@@ -411,6 +420,16 @@ async function updateEvent(eventId, data, actorId, actorRole) {
   if (status !== undefined) event.status = status;
   if (isArchived !== undefined) event.isArchived = isArchived;
 
+  if (event.eventEndDate < event.eventDate) {
+    throw new ApiError(400, 'eventEndDate cannot be earlier than eventDate.');
+  }
+  if (event.applicationDeadline >= event.eventDate) {
+    throw new ApiError(400, 'applicationDeadline must be earlier than eventDate.');
+  }
+  if (event.volunteerCapacity < event.approvedCount) {
+    throw new ApiError(400, `volunteerCapacity (${event.volunteerCapacity}) cannot be less than approvedCount (${event.approvedCount}).`);
+  }
+
   try {
     return await event.save();
   } catch (error) {
@@ -432,6 +451,14 @@ async function reopenEvent(eventId, actorId, actorRole) {
     }
   }
 
+  if (event.status === 'Completed') {
+    throw new ApiError(400, 'Cannot reopen: event is already completed');
+  }
+
+  if (event.status === 'Open') {
+    throw new ApiError(400, 'Event is already open for applications');
+  }
+
   if (event.applicationDeadline < new Date()) {
     throw new ApiError(400, 'Cannot reopen: application deadline has already passed');
   }
@@ -446,6 +473,38 @@ async function reopenEvent(eventId, actorId, actorRole) {
     return await event.save();
   } catch (error) {
     throw new ApiError(500, 'Failed to reopen the event: ' + error.message);
+  }
+}
+
+async function closeEvent(eventId, actorId, actorRole) {
+  const event = await Event.findById(eventId);
+
+  if (!event) {
+    throw new ApiError(404, 'Event not found');
+  }
+
+  if (actorRole.toString() === 'faculty') {
+    const creatorId = (event.createdBy?._id || event.createdBy).toString();
+    if (actorId.toString() !== creatorId) {
+      throw new ApiError(403, 'You are not authorized to close applications for this event');
+    }
+  }
+
+  if (event.status === 'Completed') {
+    throw new ApiError(400, 'Cannot close applications: event is already completed');
+  }
+
+  if (event.status === 'ApplicationClosed') {
+    throw new ApiError(400, 'Applications are already closed for this event');
+  }
+
+  event.status = 'ApplicationClosed';
+  event.applicationDeadline = new Date();
+
+  try {
+    return await event.save();
+  } catch (error) {
+    throw new ApiError(500, 'Failed to close applications for the event: ' + error.message);
   }
 }
 
@@ -578,6 +637,9 @@ async function markEventCompletedIfEventDatePassed(eventId) {
 
 async function hardDelete(id) {
   const deletedEvent = await Event.findByIdAndDelete(id);
+  if (deletedEvent) {
+    await VolunteerApplication.deleteMany({ eventId: id });
+  }
   return deletedEvent;
 }
 
@@ -589,6 +651,7 @@ module.exports = {
   createEvent,
   updateEvent,
   reopenEvent,
+  closeEvent,
   archiveEvent,
   checkAndCloseIfDeadlinePassed,
   checkAndCloseIfFull,

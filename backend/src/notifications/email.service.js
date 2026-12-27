@@ -96,7 +96,17 @@ async function notifyEligibleStudents(event) {
       return 0;
     }
 
-    students = await Student.find({ instituteId: { $in: instituteIds } }).select("email");
+    const rawDepartmentIds = Array.isArray(event.targetDepartmentIds)
+      ? event.targetDepartmentIds
+      : [];
+    const departmentIds = rawDepartmentIds.map((dept) => dept._id || dept);
+
+    const studentQuery = { instituteId: { $in: instituteIds } };
+    if (departmentIds.length > 0) {
+      studentQuery.departmentId = { $in: departmentIds };
+    }
+
+    students = await Student.find(studentQuery).select("email");
   }
   else if (event.eventLevel === "Department") {
     const rawDepartmentIds = Array.isArray(event.targetDepartmentIds)

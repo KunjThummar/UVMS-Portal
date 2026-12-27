@@ -193,7 +193,7 @@ export const AdminGalleryPage = () => {
         </div>
 
         {isLoading ? (
-          <Loader text="Loading gallery..." />
+          <Loader message="Loading gallery..." />
         ) : images.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '48px 16px', color: '#64748b' }}>
             <ImageIcon size={36} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
@@ -267,8 +267,9 @@ export const AdminGalleryPage = () => {
         title="Remove Gallery Image"
         message={`Permanently delete "${deleteTarget?.title}" from the database and home page?`}
         confirmText="Delete Permanently"
+        isDestructive
         onConfirm={handleConfirmDelete}
-        onCancel={() => setDeleteTarget(null)}
+        onClose={() => setDeleteTarget(null)}
       />
     </div>
   );

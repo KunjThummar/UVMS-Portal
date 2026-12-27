@@ -60,6 +60,12 @@ export const authService = {
     });
     return res.data;
   },
+
+  // First-Login Change Password
+  firstLoginChangePassword: async (newPassword) => {
+    const res = await axiosInstance.post('/auth/first-login-change-password', { newPassword });
+    return res.data?.data || res.data;
+  },
 };
 
 export default authService;

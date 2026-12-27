@@ -5,7 +5,11 @@ const { validateCreateEvent, validateUpdateEvent } = require('../events/event.va
 const ApiError = require('../utils/ApiError');
 
 async function getAllEvents(req, res) {
-  const filters = req.query;
+  const filters = { ...req.query };
+
+  if (String(req.query.mine).toLowerCase() === 'true') {
+    filters.createdBy = req.user.id;
+  }
 
   try {
     const events = await eventService.getAllEventsForFacultyOrAdmin(filters);
@@ -68,6 +72,16 @@ async function reopenEvent(req, res) {
   }
 }
 
+async function closeEvent(req, res) {
+  try {
+    const event = await eventService.closeEvent(req.params.id, req.user.id, 'faculty');
+    return res.status(200).json({ success: true, data: event });
+  } catch (error) {
+    const statusCode = error.statusCode || 500;
+    return res.status(statusCode).json({ success: false, message: error.message });
+  }
+}
+
 async function archiveEvent(req, res) {
   try {
     const event = await eventService.archiveEvent(req.params.id, req.user.id, 'faculty');
@@ -88,7 +102,12 @@ async function getApplicationsForEvent(req, res) {
     }
 
     const statusFilter = req.query.status;
-    const applications = await applicationService.getByEvent(req.params.id, statusFilter);
+    const semesterFilter = req.query.semester;
+    const applications = await applicationService.getByEvent(
+      req.params.id,
+      statusFilter,
+      semesterFilter
+    );
 
     return res.status(200).json({ success: true, data: applications });
   } catch (error) {
@@ -204,6 +223,7 @@ module.exports = {
   createEvent,
   updateEvent,
   reopenEvent,
+  closeEvent,
   archiveEvent,
   markPresent,
   notifyPresentStudents,

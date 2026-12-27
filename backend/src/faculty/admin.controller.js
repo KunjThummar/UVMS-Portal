@@ -51,6 +51,9 @@ async function deleteFaculty(req, res) {
 }
 
 async function toggleFacultyStatus(req, res) {
+    if (typeof req.body.isActive !== "boolean") {
+        return res.status(400).json({ success: false, message: "isActive must be a boolean." });
+    }
     try {
         const faculty = await facultyService.toggleStatus(req.params.id, req.body.isActive);
         return res.status(200).json({ success: true, message: "Faculty status updated.", data: faculty });

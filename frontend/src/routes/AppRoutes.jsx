@@ -12,6 +12,7 @@ import StudentRegisterPage from '../pages/public/StudentRegisterPage';
 import FacultyRegisterPage from '../pages/public/FacultyRegisterPage';
 import ForgotPasswordPage from '../pages/public/ForgotPasswordPage';
 import ResetPasswordPage from '../pages/public/ResetPasswordPage';
+import FirstLoginChangePasswordPage from '../pages/public/FirstLoginChangePasswordPage';
 import NotFoundPage from '../pages/NotFoundPage';
 import NotAuthorizedPage from '../pages/NotAuthorizedPage';
 
@@ -57,6 +58,7 @@ export const AppRoutes = () => {
       <Route path="/register/faculty" element={<FacultyRegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/first-login-change-password" element={<FirstLoginChangePasswordPage />} />
       <Route path="/not-authorized" element={<NotAuthorizedPage />} />
 
       {/* Student Protected Routes */}

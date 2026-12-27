@@ -9,6 +9,9 @@ export const studentService = {
   getEligibleEvents: async (filters = {}) => {
     const params = new URLSearchParams();
     if (filters.status) params.append('status', filters.status);
+    if (filters.eventType) params.append('eventType', filters.eventType);
+    if (filters.eventMode) params.append('eventMode', filters.eventMode);
+    if (filters.academicYear) params.append('academicYear', filters.academicYear);
     if (filters.dateFrom) params.append('dateFrom', filters.dateFrom);
     if (filters.dateTo) params.append('dateTo', filters.dateTo);
     if (filters.search) params.append('search', filters.search);

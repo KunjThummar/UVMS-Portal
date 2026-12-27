@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Edit,
   RotateCcw,
+  Lock,
   Bell,
   Archive,
   Trash2
@@ -14,9 +15,11 @@ import {
 export const EventActionsDropdown = ({
   editTo,
   canReopen = false,
+  canClose = false,
   isArchived = false,
   isNotifying = false,
   onReopen,
+  onClose,
   onNotify,
   onArchive,
   onDelete
@@ -172,6 +175,20 @@ export const EventActionsDropdown = ({
               >
                 <RotateCcw size={14} color="#059669" />
                 <span>Reopen Event</span>
+              </button>
+            )}
+
+            {canClose && onClose && (
+              <button
+                type="button"
+                role="menuitem"
+                style={{ ...itemStyle, color: '#d97706' }}
+                onClick={() => runAction(onClose)}
+                onMouseEnter={(e) => { e.currentTarget.style.background = '#fffbeb'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
+              >
+                <Lock size={14} color="#d97706" />
+                <span>Close Applications</span>
               </button>
             )}
 

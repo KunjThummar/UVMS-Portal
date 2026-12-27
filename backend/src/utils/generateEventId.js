@@ -24,11 +24,7 @@ async function generateEventId(eventDate, eventType) {
   const academicYear =
     `${startYear}/${String(startYear + 1).slice(-2)}`;
 
-  const typeCode = EVENT_TYPE_CODES[eventType];
-
-  if (typeCode === undefined) {
-    throw new Error(`Unknown event type: ${eventType}`);
-  }
+  const typeCode = EVENT_TYPE_CODES[eventType] ?? EVENT_TYPE_CODES['other'];
 
   const counterKey = `${academicYear}-${typeCode}`;
 

@@ -5,6 +5,7 @@ export const facultyEventService = {
     const params = new URLSearchParams();
     if (filters.status) params.append('status', filters.status);
     if (filters.search) params.append('search', filters.search);
+    if (filters.mine) params.append('mine', 'true');
 
     const qs = params.toString();
     const url = qs ? `/faculty/events?${qs}` : '/faculty/events';
@@ -32,6 +33,11 @@ export const facultyEventService = {
     return res.data;
   },
 
+  closeEvent: async (id) => {
+    const res = await axiosInstance.patch(`/faculty/events/${id}/close`);
+    return res.data;
+  },
+
   archiveEvent: async (id) => {
     const res = await axiosInstance.patch(`/faculty/events/${id}/archive`);
     return res.data;
@@ -42,9 +48,14 @@ export const facultyEventService = {
     return res.data;
   },
 
-  getApplicationsForEvent: async (eventId, status) => {
-    const url = status && status !== 'All' 
-      ? `/faculty/events/${eventId}/applications?status=${status}` 
+  getApplicationsForEvent: async (eventId, status, semester) => {
+    const params = new URLSearchParams();
+    if (status && status !== 'All') params.append('status', status);
+    if (semester && semester !== 'All') params.append('semester', semester);
+
+    const queryString = params.toString();
+    const url = queryString
+      ? `/faculty/events/${eventId}/applications?${queryString}`
       : `/faculty/events/${eventId}/applications`;
     const res = await axiosInstance.get(url);
     return res.data;

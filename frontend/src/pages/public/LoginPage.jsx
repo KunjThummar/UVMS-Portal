@@ -41,12 +41,18 @@ export const LoginPage = () => {
       const token = res.token || res.data?.token;
       const user = res.user || res.data?.user;
       const role = res.role || res.data?.role;
+      const isFirstLogin = Boolean(res.isFirstLogin ?? res.data?.isFirstLogin ?? user?.isFirstLogin);
 
       if (!token || !role) {
         throw new Error('Invalid login response from server.');
       }
 
-      login(token, user, role);
+      login(token, user, role, isFirstLogin);
+
+      if (isFirstLogin) {
+        navigate('/first-login-change-password', { replace: true });
+        return;
+      }
 
       const displayName = user?.fullName || (role === 'admin' ? 'Admin' : role === 'faculty' ? 'Faculty' : 'Student');
       showSuccess(`Welcome back, ${displayName}!`);

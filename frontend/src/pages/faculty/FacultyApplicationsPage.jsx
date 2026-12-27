@@ -31,6 +31,7 @@ export const FacultyApplicationsPage = () => {
   const [event, setEvent] = useState(null);
   const [applications, setApplications] = useState([]);
   const [activeStatusTab, setActiveStatusTab] = useState('All');
+  const [selectedSemester, setSelectedSemester] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
@@ -47,7 +48,7 @@ export const FacultyApplicationsPage = () => {
     try {
       const [eventRes, appsRes] = await Promise.all([
         facultyEventService.getEventById(id),
-        facultyEventService.getApplicationsForEvent(id, activeStatusTab)
+        facultyEventService.getApplicationsForEvent(id, activeStatusTab, selectedSemester)
       ]);
 
       setEvent(eventRes.data || null);
@@ -62,7 +63,7 @@ export const FacultyApplicationsPage = () => {
 
   useEffect(() => {
     fetchEventAndApplications();
-  }, [id, activeStatusTab]);
+  }, [id, activeStatusTab, selectedSemester]);
 
   const handleApprove = async (appId, studentName) => {
     setActionInProgressId(appId);
@@ -288,16 +289,33 @@ export const FacultyApplicationsPage = () => {
           ))}
         </div>
 
-        <div style={{ position: 'relative', width: '280px' }}>
-          <input
-            type="text"
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+          <select
             className="form-input"
-            style={{ paddingLeft: '34px', fontSize: '13px' }}
-            placeholder="Search applicant name, ID, role..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <Search size={15} color="#94a3b8" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+            style={{ width: '160px', fontSize: '13px' }}
+            value={selectedSemester}
+            onChange={(e) => setSelectedSemester(e.target.value)}
+            aria-label="Filter by semester"
+          >
+            <option value="All">All Semesters</option>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((sem) => (
+              <option key={sem} value={sem}>
+                Semester {sem}
+              </option>
+            ))}
+          </select>
+
+          <div style={{ position: 'relative', width: '280px' }}>
+            <input
+              type="text"
+              className="form-input"
+              style={{ paddingLeft: '34px', fontSize: '13px' }}
+              placeholder="Search applicant name, ID, role..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <Search size={15} color="#94a3b8" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }} />
+          </div>
         </div>
       </div>
 
@@ -307,8 +325,8 @@ export const FacultyApplicationsPage = () => {
           <Users size={40} color="#cbd5e1" style={{ margin: '0 auto 14px' }} />
           <h3 style={{ fontSize: '17px', fontWeight: 700, color: '#1e293b' }}>No Applicants Found</h3>
           <p style={{ fontSize: '13px', marginTop: '4px' }}>
-            {activeStatusTab !== 'All'
-              ? `No applicants currently under "${activeStatusTab}" status.`
+            {activeStatusTab !== 'All' || selectedSemester !== 'All'
+              ? 'No applicants match the selected filters.'
               : 'No students have applied for this event yet.'}
           </p>
         </div>

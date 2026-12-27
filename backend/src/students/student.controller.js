@@ -30,6 +30,9 @@ const getEligibleEvents = async (req, res) => {
     try {
         const {
             status,
+            eventType,
+            eventMode,
+            academicYear,
             dateFrom,
             dateTo,
             search
@@ -41,6 +44,9 @@ const getEligibleEvents = async (req, res) => {
             student,
             {
                 status,
+                eventType,
+                eventMode,
+                academicYear,
                 dateFrom,
                 dateTo,
                 search

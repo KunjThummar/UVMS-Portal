@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export const ProtectedRoute = ({ allowedRoles, children }) => {
-  const { user, role, isLoading } = useAuth();
+  const { user, role, isFirstLogin, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -28,6 +28,10 @@ export const ProtectedRoute = ({ allowedRoles, children }) => {
 
   if (!user || !role) {
     return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  if (isFirstLogin) {
+    return <Navigate to="/first-login-change-password" replace />;
   }
 
   const normalizedAllowedRoles = Array.isArray(allowedRoles)

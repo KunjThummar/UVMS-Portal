@@ -153,7 +153,12 @@ const approveApplication = async (applicationId, facultyId) => {
     application.decisionBy = facultyId;
     application.decisionAt = new Date();
 
-    await application.save();
+    try {
+        await application.save();
+    } catch (error) {
+        await Event.findByIdAndUpdate(event._id, { $inc: { approvedCount: -1 } });
+        throw error;
+    }
 
     // Check whether event is now full
     await eventService.checkAndCloseIfFull(event._id);
@@ -203,14 +208,28 @@ const rejectApplication = async (applicationId, facultyId) => {
 // GET APPLICATIONS BY STUDENT // Get applications by studentId with optional status filter
 // =============================
 
+const VALID_APP_STATUSES = {
+    pending: "Pending",
+    approved: "Approved",
+    rejected: "Rejected",
+};
+
+const normalizeStatusFilter = (statusFilter) => {
+    if (!statusFilter || typeof statusFilter !== "string") return null;
+    const trimmed = statusFilter.trim().toLowerCase();
+    if (!trimmed || trimmed === "all") return null;
+    return VALID_APP_STATUSES[trimmed] || statusFilter.trim();
+};
+
 const getByStudent = async (studentId, statusFilter) => {    //status filter = "approved", "pending", "rejected" or null
     const query = {
         studentId
     };
 
     // Optional status filter
-    if (statusFilter && statusFilter !== 'All') {
-        query.status = statusFilter;
+    const normalizedStatus = normalizeStatusFilter(statusFilter);
+    if (normalizedStatus) {
+        query.status = normalizedStatus;
     }
 
     const applications = await VolunteerApplication.find(query)
@@ -225,14 +244,24 @@ const getByStudent = async (studentId, statusFilter) => {    //status filter = "
     return applications;
 };
 
-const getByEvent = async (eventId, statusFilter) => {
+const getByEvent = async (eventId, statusFilter = null, semesterFilter = null) => {
     const query = {
         eventId
     };
 
     // Optional status filter
-    if (statusFilter && statusFilter !== 'All') {
-        query.status = statusFilter;
+    const normalizedStatus = normalizeStatusFilter(statusFilter);
+    if (normalizedStatus) {
+        query.status = normalizedStatus;
+    }
+
+    // Optional semester filter
+    if (semesterFilter && semesterFilter !== 'All') {
+        const parsedSemester = Number(semesterFilter);
+        if (!Number.isInteger(parsedSemester) || parsedSemester < 1 || parsedSemester > 12) {
+            throw new ApiError(400, 'Invalid semester filter. Must be an integer between 1 and 12.');
+        }
+        query.semester = parsedSemester;
     }
 
     const applications = await VolunteerApplication.find(query)
@@ -305,11 +334,9 @@ const getAll = async (filters = {}) => {
     }
 
     // Filter by status (case-insensitive check against 'all')
-    if (filters.status && typeof filters.status === 'string') {
-        const trimmedStatus = filters.status.trim();
-        if (trimmedStatus !== '' && trimmedStatus.toLowerCase() !== 'all') {
-            query.status = trimmedStatus;
-        }
+    const normalizedStatus = normalizeStatusFilter(filters.status);
+    if (normalizedStatus) {
+        query.status = normalizedStatus;
     }
 
     const applications = await VolunteerApplication.find(query)

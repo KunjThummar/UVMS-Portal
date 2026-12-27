@@ -21,7 +21,7 @@ async function createDepartment(req , res){
         const department = await departmentService.create(req.body);
         return res.status(201).json({success : true , data : department});
     } catch (error) {
-        return res.status(400).json({success : false , message : error.message});
+        return res.status(error.statusCode || 400).json({success : false , message : error.message});
     }
 }
 
@@ -41,7 +41,7 @@ async function updateDepartment(req, res) {
 
     return res.status(200).json({ success: true, data: department });
   } catch (error) {
-    return res.status(400).json({ success: false, message: error.message });
+    return res.status(error.statusCode || 400).json({ success: false, message: error.message });
   }
 }
 

@@ -27,12 +27,20 @@ axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // Clear token only if it's an authenticated route failure
-      const isLoginRequest = error.config.url.includes('/auth/');
-      if (!isLoginRequest) {
+      const url = error.config?.url || '';
+      const isPublicAuthRequest =
+        url.includes('/auth/login') ||
+        url.includes('/auth/student/login') ||
+        url.includes('/auth/faculty/login') ||
+        url.includes('/auth/admin/login') ||
+        url.includes('/auth/forgot-password') ||
+        url.includes('/auth/reset-password');
+
+      if (!isPublicAuthRequest) {
         localStorage.removeItem('uvms_token');
         localStorage.removeItem('uvms_role');
         localStorage.removeItem('uvms_user');
+        localStorage.removeItem('uvms_first_login');
         window.location.href = '/';
       }
     }

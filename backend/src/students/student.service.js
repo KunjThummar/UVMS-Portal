@@ -34,7 +34,7 @@ const listAll = async (filters = {}) => {
         if (status === 'inactive') filter.isActive = false;
         if (instituteId) filter.instituteId = instituteId;
         if (departmentId) filter.departmentId = departmentId;
-        return await Student.find(filter).populate("instituteId", "name code").populate("departmentId", "name code").sort({ createdAt: -1 });
+        return await Student.find(filter).select("-passwordHash").populate("instituteId", "name code").populate("departmentId", "name code").sort({ createdAt: -1 });
     } catch (error) {
         throw new ApiError(500, 'Failed to fetch students: ' + error.message);
     }
@@ -76,7 +76,10 @@ const create = async (data) => {
             departmentId,
             semester
         });
-        return await student.save();
+        const saved = await student.save();
+        const result = saved.toObject();
+        delete result.passwordHash;
+        return result;
     } catch (error) {
         throw new ApiError(500, 'Failed to create student: ' + error.message);
     }
@@ -141,7 +144,10 @@ const toggleStatus = async (id, isActive) => {
     }
     try {
         student.isActive = isActive;
-        return await student.save();
+        const saved = await student.save();
+        const result = saved.toObject();
+        delete result.passwordHash;
+        return result;
     } catch (error) {
         throw new ApiError(500, 'Failed to update student status: ' + error.message);
     }

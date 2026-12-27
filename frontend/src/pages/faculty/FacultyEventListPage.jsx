@@ -30,7 +30,7 @@ export const FacultyEventListPage = () => {
   const fetchEvents = async () => {
     setIsLoading(true);
     try {
-      const res = await facultyEventService.getAllEvents({ search: searchQuery });
+      const res = await facultyEventService.getAllEvents({ search: searchQuery, mine: true });
       setEvents(res.data || []);
     } catch {
       showError('Failed to fetch events list');
@@ -66,6 +66,17 @@ export const FacultyEventListPage = () => {
       fetchEvents();
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Cannot reopen event';
+      showError(msg);
+    }
+  };
+
+  const handleClose = async (eventId, title) => {
+    try {
+      await facultyEventService.closeEvent(eventId);
+      showSuccess(`Applications closed for "${title}".`);
+      fetchEvents();
+    } catch (err) {
+      const msg = err.response?.data?.message || err.message || 'Cannot close applications';
       showError(msg);
     }
   };
@@ -229,10 +240,12 @@ export const FacultyEventListPage = () => {
                         {isOwner && (
                           <EventActionsDropdown
                             editTo={`/faculty/events/${ev._id}/edit`}
-                            canReopen={ev.status !== 'Open'}
+                            canReopen={true}
+                            canClose={true}
                             isArchived={ev.isArchived}
                             isNotifying={notifyingEventId === ev._id}
                             onReopen={() => handleReopen(ev._id, ev.title)}
+                            onClose={() => handleClose(ev._id, ev.title)}
                             onNotify={() => handleNotify(ev._id, ev.title)}
                             onArchive={() => setSelectedEventForArchive(ev)}
                           />

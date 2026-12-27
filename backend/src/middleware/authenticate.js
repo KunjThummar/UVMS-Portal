@@ -20,8 +20,21 @@ const authenticate = (req, res, next) => {
 
         req.user = {
             id: decoded.id,
-            role: decoded.role?.toLowerCase()
+            role: decoded.role?.toLowerCase(),
+            isFirstLogin: Boolean(decoded.isFirstLogin)
         };
+
+        const requestPath = (req.originalUrl || '').split('?')[0].replace(/\/+$/, '');
+        const isChangePasswordRoute =
+            requestPath.endsWith("/first-login-change-password");
+
+        if (req.user.isFirstLogin && !isChangePasswordRoute) {
+            return res.status(403).json({
+                success: false,
+                message: "Password change required on first login.",
+                isFirstLogin: true
+            });
+        }
 
         next();         //this next() function is used to pass control to the next middleware function in the stack. 
     } catch (error) {

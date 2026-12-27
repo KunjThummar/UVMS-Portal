@@ -7,6 +7,7 @@ const {
   createEvent,
   updateEvent,
   reopenEvent,
+  closeEvent,
   archiveEvent,
   getApplicationsForEvent,
   approveApplication,
@@ -27,6 +28,7 @@ router.get('/events/:id', getEventById);
 router.post('/events', createEvent);
 router.put('/events/:id', updateEvent);
 router.patch('/events/:id/reopen', reopenEvent);
+router.patch('/events/:id/close', closeEvent);
 router.patch('/events/:id/archive', archiveEvent);
 router.post('/events/:id/notify', notifyStudents);
 router.post('/events/:id/notify-present', notifyPresentStudents);

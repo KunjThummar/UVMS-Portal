@@ -145,7 +145,7 @@ export const FacultyRegisterPage = () => {
         navigate('/login');
       }, 2000);
     } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Registration failed. Please check inputs.';
+      const msg = err.response?.data?.message || err.response?.data?.errors?.[0] || err.message || 'Registration failed. Please check inputs.';
       setErrorMsg(msg);
     } finally {
       setIsSubmitting(false);

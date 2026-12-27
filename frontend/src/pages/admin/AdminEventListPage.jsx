@@ -23,11 +23,11 @@ export const AdminEventListPage = () => {
 
   const { showSuccess, showError } = useToast();
 
-  const fetchEvents = async (selectedStatus = statusFilter) => {
+  const fetchEvents = async (selectedStatus = statusFilter, searchOverride = searchQuery) => {
     setIsLoading(true);
     try {
       const filters = {};
-      if (searchQuery) filters.search = searchQuery;
+      if (searchOverride) filters.search = searchOverride;
       if (selectedStatus && selectedStatus !== 'All') filters.status = selectedStatus;
 
       const res = await adminEventService.getAllEvents(filters);
@@ -197,7 +197,7 @@ export const AdminEventListPage = () => {
             <button
               type="button"
               className="btn btn-outline btn-sm"
-              onClick={() => { setSearchQuery(''); fetchEvents(statusFilter); }}
+              onClick={() => { setSearchQuery(''); fetchEvents(statusFilter, ''); }}
             >
               Clear
             </button>

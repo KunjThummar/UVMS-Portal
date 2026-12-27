@@ -3,6 +3,7 @@ const {
     validateStudentRegister,
     validateFacultyRegister,
     validateLogin,
+    validateFirstLoginChangePassword,
 } = require("./auth.validation");
 
 // ===============================
@@ -27,7 +28,7 @@ const registerStudent = async (req, res) => {
             data: student,
         });
     } catch (error) {
-        return res.status(500).json({
+        return res.status(error.statusCode || 500).json({
             success: false,
             message: error.message,
         });
@@ -58,7 +59,7 @@ const loginStudent = async (req, res) => {
             secure: process.env.NODE_ENV === "production",
             sameSite:
                 process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 15 * 60 * 1000,
             path: "/",
         });
 
@@ -68,7 +69,7 @@ const loginStudent = async (req, res) => {
             data: result,
         });
     } catch (error) {
-        return res.status(401).json({
+        return res.status(error.statusCode || 401).json({
             success: false,
             message: error.message,
         });
@@ -128,7 +129,7 @@ const loginFaculty = async (req, res) => {
             secure: process.env.NODE_ENV === "production",
             sameSite:
                 process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 15 * 60 * 1000,
             path: "/",
         });
 
@@ -138,7 +139,7 @@ const loginFaculty = async (req, res) => {
             data: result,
         });
     } catch (error) {
-        return res.status(401).json({
+        return res.status(error.statusCode || 401).json({
             success: false,
             message: error.message,
         });
@@ -169,7 +170,7 @@ const loginAdmin = async (req, res) => {
             secure: process.env.NODE_ENV === "production",
             sameSite:
                 process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 15 * 60 * 1000,
             path: "/",
         });
 
@@ -179,7 +180,7 @@ const loginAdmin = async (req, res) => {
             data: result,
         });
     } catch (error) {
-        return res.status(401).json({
+        return res.status(error.statusCode || 401).json({
             success: false,
             message: error.message,
         });
@@ -210,7 +211,7 @@ const login = async (req, res) => {
             secure: process.env.NODE_ENV === "production",
             sameSite:
                 process.env.NODE_ENV === "production" ? "none" : "lax",
-            maxAge: 7 * 24 * 60 * 60 * 1000,
+            maxAge: 15 * 60 * 1000,
             path: "/",
         });
 
@@ -323,6 +324,48 @@ const resetPassword = async (req, res) => {
     }
 };
 
+// ===============================
+// First Login Change Password
+// ===============================
+const firstLoginChangePassword = async (req, res) => {
+    try {
+        const { error, value } = validateFirstLoginChangePassword(req.body);
+
+        if (error) {
+            return res.status(400).json({
+                success: false,
+                errors: error.details.map((err) => err.message),
+            });
+        }
+
+        const result = await authService.changeFirstLoginPassword(
+            req.user.id,
+            req.user.role,
+            value.newPassword
+        );
+
+        res.cookie("token", result.token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite:
+                process.env.NODE_ENV === "production" ? "none" : "lax",
+            maxAge: 15 * 60 * 1000,
+            path: "/",
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Password changed successfully.",
+            data: result,
+        });
+    } catch (error) {
+        return res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
 module.exports = {
     registerStudent,
     loginStudent,
@@ -334,4 +377,5 @@ module.exports = {
     getMe,
     forgotPassword,
     resetPassword,
+    firstLoginChangePassword,
 };

@@ -88,6 +88,10 @@ const loginSchema = Joi.object({
     password: Joi.string().required(),
 });
 
+const firstLoginChangePasswordSchema = Joi.object({
+    newPassword: passwordRule,
+});
+
 const adminSeedSchema = Joi.object({
     fullName: Joi.string().trim().required(),
 
@@ -127,9 +131,16 @@ const validateAdminSeed = (data) =>
         stripUnknown: true,
     });
 
+const validateFirstLoginChangePassword = (data) =>
+    firstLoginChangePasswordSchema.validate(data, {
+        abortEarly: false,
+        stripUnknown: true,
+    });
+
 module.exports = {
     validateStudentRegister,
     validateFacultyRegister,
     validateLogin,
     validateAdminSeed,
+    validateFirstLoginChangePassword,
 };

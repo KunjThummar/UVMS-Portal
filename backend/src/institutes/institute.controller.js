@@ -20,7 +20,7 @@ async function createInstitute(req , res) {
         const institue = await instituteService.create(req.body);
         return res.status(201).json({success : true , data : institue});
     } catch (error) {
-        return res.status(500).json({success : false , message : error.message});
+        return res.status(error.statusCode || 500).json({success : false , message : error.message});
     }
 }
 
@@ -37,7 +37,7 @@ async function updateInstitute(req , res){
         }
         return res.status(200).json({success : true , data : institute})
     } catch (error) {
-        return res.status(500).json({success : false , message : error.message})
+        return res.status(error.statusCode || 500).json({success : false , message : error.message})
     }
 }
 
