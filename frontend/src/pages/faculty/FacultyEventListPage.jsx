@@ -25,7 +25,6 @@ export const FacultyEventListPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEventForArchive, setSelectedEventForArchive] = useState(null);
   const [isArchiving, setIsArchiving] = useState(false);
-  const [notifyingEventId, setNotifyingEventId] = useState(null);
 
   const fetchEvents = async () => {
     setIsLoading(true);
@@ -78,20 +77,6 @@ export const FacultyEventListPage = () => {
     } catch (err) {
       const msg = err.response?.data?.message || err.message || 'Cannot close applications';
       showError(msg);
-    }
-  };
-
-  const handleNotify = async (eventId, title) => {
-    setNotifyingEventId(eventId);
-    try {
-      const res = await facultyEventService.notifyStudents(eventId);
-      const count = res.data?.sentCount || 0;
-      showSuccess(`Emails dispatched to ${count} eligible students for "${title}"!`);
-    } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Failed to dispatch email notifications';
-      showError(msg);
-    } finally {
-      setNotifyingEventId(null);
     }
   };
 
@@ -243,10 +228,8 @@ export const FacultyEventListPage = () => {
                             canReopen={true}
                             canClose={true}
                             isArchived={ev.isArchived}
-                            isNotifying={notifyingEventId === ev._id}
                             onReopen={() => handleReopen(ev._id, ev.title)}
                             onClose={() => handleClose(ev._id, ev.title)}
-                            onNotify={() => handleNotify(ev._id, ev.title)}
                             onArchive={() => setSelectedEventForArchive(ev)}
                           />
                         )}

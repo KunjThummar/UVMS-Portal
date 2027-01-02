@@ -14,7 +14,6 @@ const {
   rejectApplication,
   markPresent,
   undoPresent,
-  notifyStudents,
   notifyPresentStudents
 } = require('../events/faculty.controller');
 
@@ -30,7 +29,6 @@ router.put('/events/:id', updateEvent);
 router.patch('/events/:id/reopen', reopenEvent);
 router.patch('/events/:id/close', closeEvent);
 router.patch('/events/:id/archive', archiveEvent);
-router.post('/events/:id/notify', notifyStudents);
 router.post('/events/:id/notify-present', notifyPresentStudents);
 router.get('/events/:id/applications', getApplicationsForEvent);
 router.patch('/applications/:id/approve', approveApplication);

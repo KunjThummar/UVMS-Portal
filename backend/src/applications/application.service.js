@@ -3,6 +3,7 @@ const Event = require("../models/event.model");
 const Student = require("../models/student.model");
 const eventService = require("../events/event.service");
 const ApiError = require("../utils/ApiError");
+const { sendApplicationApprovedMail } = require("../notifications/email.service");
 
 // ====================
 // APPLY TO EVENT //
@@ -162,6 +163,13 @@ const approveApplication = async (applicationId, facultyId) => {
 
     // Check whether event is now full
     await eventService.checkAndCloseIfFull(event._id);
+
+    // Send approval email to the student (non-blocking for the DB approval)
+    try {
+        await sendApplicationApprovedMail(application, updatedEvent);
+    } catch (mailError) {
+        console.error("Failed to send application approval email:", mailError.message);
+    }
 
     return application;
 };

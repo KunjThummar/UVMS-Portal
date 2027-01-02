@@ -7,7 +7,6 @@ import {
   Edit,
   RotateCcw,
   Lock,
-  Bell,
   Archive,
   Trash2
 } from 'lucide-react';
@@ -17,10 +16,8 @@ export const EventActionsDropdown = ({
   canReopen = false,
   canClose = false,
   isArchived = false,
-  isNotifying = false,
   onReopen,
   onClose,
-  onNotify,
   onArchive,
   onDelete
 }) => {
@@ -189,26 +186,6 @@ export const EventActionsDropdown = ({
               >
                 <Lock size={14} color="#d97706" />
                 <span>Close Applications</span>
-              </button>
-            )}
-
-            {onNotify && (
-              <button
-                type="button"
-                role="menuitem"
-                disabled={isNotifying}
-                style={{
-                  ...itemStyle,
-                  color: '#7c3aed',
-                  opacity: isNotifying ? 0.6 : 1,
-                  cursor: isNotifying ? 'not-allowed' : 'pointer'
-                }}
-                onClick={() => runAction(onNotify)}
-                onMouseEnter={(e) => { if (!isNotifying) e.currentTarget.style.background = '#f5f3ff'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-              >
-                <Bell size={14} color="#7c3aed" />
-                <span>{isNotifying ? 'Sending Mail...' : 'Send Mail'}</span>
               </button>
             )}
 

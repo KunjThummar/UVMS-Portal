@@ -43,11 +43,6 @@ export const facultyEventService = {
     return res.data;
   },
 
-  notifyStudents: async (id) => {
-    const res = await axiosInstance.post(`/faculty/events/${id}/notify`);
-    return res.data;
-  },
-
   getApplicationsForEvent: async (eventId, status, semester) => {
     const params = new URLSearchParams();
     if (status && status !== 'All') params.append('status', status);

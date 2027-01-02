@@ -16,7 +16,6 @@ export const AdminEventListPage = () => {
   const [eventToDelete, setEventToDelete] = useState(null);
   const [eventToArchive, setEventToArchive] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [notifyingEventId, setNotifyingEventId] = useState(null);
 
   const [statusFilter, setStatusFilter] = useState('All');
   const [isExporting, setIsExporting] = useState(false);
@@ -77,20 +76,6 @@ export const AdminEventListPage = () => {
       showError(msg);
     } finally {
       setIsProcessing(false);
-    }
-  };
-
-  const handleNotify = async (eventId, title) => {
-    setNotifyingEventId(eventId);
-    try {
-      const res = await adminEventService.notifyStudents(eventId);
-      const count = res.data?.sentCount || 0;
-      showSuccess(`Emails dispatched to ${count} eligible students for "${title}"!`);
-    } catch (err) {
-      const msg = err.response?.data?.message || err.message || 'Failed to dispatch email notifications';
-      showError(msg);
-    } finally {
-      setNotifyingEventId(null);
     }
   };
 
@@ -312,8 +297,6 @@ export const AdminEventListPage = () => {
                       <EventActionsDropdown
                         editTo={`/admin/events/${ev._id}/edit`}
                         isArchived={ev.isArchived}
-                        isNotifying={notifyingEventId === ev._id}
-                        onNotify={() => handleNotify(ev._id, ev.title)}
                         onArchive={() => setEventToArchive(ev)}
                         onDelete={() => setEventToDelete(ev)}
                       />

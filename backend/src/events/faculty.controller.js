@@ -1,6 +1,6 @@
 const eventService = require('../events/event.service');
 const applicationService = require('../applications/application.service');
-const { notifyEligibleStudents, notifyPresentVolunteers } = require('../notifications/email.service');
+const { notifyPresentVolunteers } = require('../notifications/email.service');
 const { validateCreateEvent, validateUpdateEvent } = require('../events/event.validation');
 const ApiError = require('../utils/ApiError');
 
@@ -160,28 +160,6 @@ async function rejectApplication(req, res) {
   }
 }
 
-async function notifyStudents(req, res) {
-  try {
-    const event = await eventService.getEventById(req.params.id);
-
-    const creatorId = (event.createdBy?._id || event.createdBy).toString();
-    if (creatorId !== req.user.id.toString()) {
-      throw new ApiError(403, 'You are not authorized to notify students for this event');
-    }
-
-    const sentCount = await notifyEligibleStudents(event);
-
-    return res.status(200).json({
-      success: true,
-      message: `Notification email sent to ${sentCount} eligible student(s).`,
-      data: { sentCount }
-    });
-  } catch (error) {
-    const statusCode = error.statusCode || 500;
-    return res.status(statusCode).json({ success: false, message: error.message });
-  }
-}
-
 async function notifyPresentStudents(req, res) {
   try {
     const event = await eventService.getEventById(req.params.id);
@@ -229,6 +207,5 @@ module.exports = {
   notifyPresentStudents,
   getApplicationsForEvent,
   approveApplication,
-  rejectApplication,
-  notifyStudents
+  rejectApplication
 };

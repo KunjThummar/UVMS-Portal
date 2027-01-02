@@ -126,9 +126,44 @@ export const LandingPage = () => {
     <div id="top" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--color-bg)' }}>
       {/* Clean White Navbar Matching Reference Header */}
       <header className="uvms-navbar" style={{ padding: '0 32px' }}>
+
+
+
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
-          <img src={logoImg} alt="CHARUSAT" style={{ height: '44px', objectFit: 'contain' }} />
+          <img src={logoImg} alt="CHARUSAT" style={{ height: '42px', objectFit: 'contain' }} />
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+
+
+            <span style={{
+              fontFamily: "'Poppins', sans-serif",
+              fontSize: '28px',
+              fontWeight: 850,
+              letterSpacing: '-1px',
+              color: '#123e6a',
+              display: 'inline-flex',
+              alignItems: 'center',
+            }}>
+              UVMS
+              <span style={{
+                color: '#f47920',
+                fontWeight: 600,
+                marginLeft: '6px',
+                letterSpacing: '-0.5px'
+              }}>Portal</span>
+            </span>
+
+
+
+
+            {/* <span className="font-heading" style={{ fontSize: '16px', fontWeight: 700, color: 'var(--color-primary)', letterSpacing: '-0.01em', lineHeight: 1.2 }}>
+                        UVMS
+                      </span> */}
+            {/* <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 500 }}>
+                        University Volunteer Management
+                      </span> */}
+          </div>
         </Link>
+
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
           <nav className="uvms-nav-links-desktop" style={{ display: 'flex', alignItems: 'center', gap: '26px' }}>

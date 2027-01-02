@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -25,11 +25,28 @@ export const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const { login } = useAuth();
+  const { user, role, isFirstLogin, isLoading: authLoading, login } = useAuth();
   const { showSuccess } = useToast();
   const navigate = useNavigate();
 
   const detectedRole = getDetectedRoleLabel(email);
+
+  useEffect(() => {
+    if (authLoading || !user || !role) return;
+
+    if (isFirstLogin) {
+      navigate('/first-login-change-password', { replace: true });
+      return;
+    }
+
+    if (role === 'admin') {
+      navigate('/admin/dashboard', { replace: true });
+    } else if (role === 'faculty') {
+      navigate('/faculty/dashboard', { replace: true });
+    } else {
+      navigate('/student/dashboard', { replace: true });
+    }
+  }, [authLoading, user, role, isFirstLogin, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -75,6 +92,10 @@ export const LoginPage = () => {
       setIsLoading(false);
     }
   };
+
+  if (authLoading) {
+    return null;
+  }
 
   return (
     <div
